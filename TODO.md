@@ -6,8 +6,8 @@ Prioritized by strength of research support and independence from existing facto
 
 ### Priority 1: Alcohol/Impairment
 
-**Range:** 1.0x – 12.0x
-**Status:** Deferred from MVP due to sensitivity
+**Range:** 1.0x – 10.0x
+**Status:** ✅ Implemented
 
 | Level | Multiplier | Source |
 |-------|------------|--------|
@@ -35,8 +35,8 @@ Prioritized by strength of research support and independence from existing facto
 
 ### Priority 2: Time of Day (External/Environmental Risk)
 
-**Range:** 0.9x – 1.8x
-**Status:** Not yet implemented
+**Range:** 0.9x – 1.6x
+**Status:** ✅ Implemented (with reduced multipliers to avoid double-counting)
 
 | Time Window | Multiplier | Notes |
 |-------------|------------|-------|
@@ -64,7 +64,7 @@ Prioritized by strength of research support and independence from existing facto
 ### Priority 3: Weather Conditions
 
 **Range:** 1.0x – 2.0x
-**Status:** Not yet implemented
+**Status:** ✅ Implemented
 
 | Condition | Multiplier | Notes |
 |-----------|------------|-------|
@@ -94,7 +94,7 @@ Prioritized by strength of research support and independence from existing facto
 ### Priority 4: Route Type
 
 **Range:** 0.8x – 1.5x
-**Status:** Not yet implemented
+**Status:** ✅ Implemented
 
 | Route Type | Fatality Rate (per 100M VMT) | Suggested Multiplier |
 |------------|------------------------------|----------------------|
@@ -122,8 +122,8 @@ Prioritized by strength of research support and independence from existing facto
 
 ### Priority 5: ADAS Features (Crash Prevention)
 
-**Range:** 0.7x – 1.0x
-**Status:** Not yet implemented
+**Range:** 0.75x – 1.15x
+**Status:** ✅ Implemented
 
 | Feature | Risk Reduction | Notes |
 |---------|----------------|-------|
@@ -220,13 +220,11 @@ These factors affect the outcome of a crash rather than crash frequency. Would r
 ### Current Model
 ```
 Crash Risk = Experience × Phone Use × Driving Style × Alertness
-```
-
-### Proposed Extended Model
-```
-Crash Risk = Experience × Phone Use × Driving Style × Alertness
            × Impairment × Time of Day × Weather × Route Type × ADAS
+```
 
+### Proposed Future Extension
+```
 Fatality Risk (given crash) = Vehicle Size × Seatbelt × ESC
 ```
 

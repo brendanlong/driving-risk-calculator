@@ -17,6 +17,7 @@ The calculator uses a multiplicative model where each behavioral factor contribu
 
 ```
 Total Risk = Experience × Phone Use × Driving Style × Alertness
+           × Impairment × Time of Day × Weather × Route Type × ADAS
 ```
 
 All factors default to 1.0x (average behavior). Selecting safer behaviors reduces your multiplier below 1.0; riskier behaviors increase it above 1.0.
@@ -35,10 +36,15 @@ All factors default to 1.0x (average behavior). Selecting safer behaviors reduce
 | **Phone Use** | 0.75x – 2.4x | Cambridge Mobile Telematics |
 | **Driving Style** | 0.6x – 2.5x | Octo Telematics, Tesla Safety Score |
 | **Alertness/Fatigue** | 0.85x – 2.0x | AAA Foundation for Traffic Safety |
+| **Alcohol/Impairment** | 1.0x – 10.0x | NHTSA Drunk Driving Statistics |
+| **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
+| **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
+| **Route Type** | 0.8x – 1.5x | NHTSA Rural/Urban Fatalities |
+| **Vehicle Safety (ADAS)** | 0.75x – 1.15x | IIHS AEB Effectiveness |
 
 ### Why These Factors?
 
-These four factors were selected because they:
+These factors were selected because they:
 - Have strong research support with quantifiable risk multipliers
 - Are under the driver's direct control (behavioral, not demographic)
 - Are independent enough to avoid double-counting (e.g., speed/following/aggression are merged into "Driving Style")
@@ -46,11 +52,11 @@ These four factors were selected because they:
 
 ### Example Calculations
 
-| Profile | Calculation | Result |
-|---------|-------------|--------|
-| Average driver | 1.0 × 1.0 × 1.0 × 1.0 | 1.0x (crash every ~18 years) |
-| Safe driver | 0.7 × 0.75 × 0.6 × 0.85 | 0.27x (crash every ~67 years) |
-| Risky driver | 3.0 × 2.4 × 2.5 × 2.0 | 36x (crash every ~6 months) |
+| Profile | Result |
+|---------|--------|
+| Average driver (all defaults) | 1.0x (crash every ~18 years) |
+| Safe driver (defensive, no phone, well-rested, modern car) | ~0.25x (crash every ~70 years) |
+| Risky driver (aggressive, distracted, impaired, late night) | 100x+ (multiple crashes per year) |
 
 ## Design Principles
 
@@ -65,20 +71,24 @@ These four factors were selected because they:
 - [Cambridge Mobile Telematics Distracted Driving Report](https://www.cmtelematics.com/distracted-driving-report-2023/)
 - [Tesla Safety Score Methodology](https://www.tesla.com/support/insurance/safety-score)
 - [AAA Foundation Sleep Deprivation Study](https://aaafoundation.org/acute-sleep-deprivation-risk-motor-vehicle-crash-involvement/)
+- [NHTSA Drunk Driving Statistics](https://www.nhtsa.gov/risky-driving/drunk-driving)
+- [NHTSA Time of Day and Alcohol-Impaired Driving](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/811523)
+- [FHWA Weather Road Impact](https://ops.fhwa.dot.gov/weather/roadimpact.htm)
+- [NHTSA Rural/Urban Traffic Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
+- [IIHS AEB Effectiveness](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
 
 See the `docs/` folder for detailed research reports on factor validation and methodology.
 
 ## Limitations
 
 - This is an estimate based on population-level statistics, not a prediction of individual outcomes
-- Other factors (vehicle type, road conditions, location, weather) also affect risk but are not included
+- Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for
 - Self-assessment may not perfectly reflect actual driving behavior
-- The model assumes factors are independent; in reality there may be some correlation
+- The model assumes factors are mostly independent; reduced multipliers are used where correlation is known
 
 ## Future Improvements
 
 Potential additions for future versions:
-- Alcohol/impairment factor (deferred from MVP due to sensitivity)
-- Vehicle type/safety features
-- Time-of-day exposure patterns
+- Vehicle size/type (affects crash severity, not frequency)
 - Seatbelt usage (affects injury severity, not crash frequency)
+- Combined "injury risk" metric incorporating severity factors
