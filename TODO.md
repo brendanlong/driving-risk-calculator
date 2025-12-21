@@ -94,7 +94,7 @@ Prioritized by strength of research support and independence from existing facto
 ### Priority 4: Route Type
 
 **Range:** 0.8x – 1.5x
-**Status:** ✅ Implemented
+**Status:** ✅ Merged into unified "Driving Environment" factor
 
 | Route Type | Fatality Rate (per 100M VMT) | Suggested Multiplier |
 |------------|------------------------------|----------------------|
@@ -123,7 +123,7 @@ Prioritized by strength of research support and independence from existing facto
 ### Priority 5: ADAS Features (Crash Prevention)
 
 **Range:** 0.75x – 1.15x
-**Status:** ✅ Implemented
+**Status:** ✅ Merged into unified "Vehicle Safety" factor
 
 | Feature | Risk Reduction | Notes |
 |---------|----------------|-------|
@@ -204,7 +204,7 @@ These factors affect the outcome of a crash rather than crash frequency. They ar
 ### Vehicle Age & Crashworthiness
 
 **Range:** 0.75x – 1.6x (fatality given crash)
-**Status:** ✅ Implemented
+**Status:** ✅ Merged into unified "Vehicle Safety" factor
 
 | Vehicle Age | Multiplier |
 |-------------|------------|
@@ -228,7 +228,7 @@ These factors affect the outcome of a crash rather than crash frequency. They ar
 ### Crash Environment
 
 **Range:** 0.85x – 1.25x (fatality given crash)
-**Status:** ✅ Implemented
+**Status:** ✅ Merged into unified "Driving Environment" factor
 
 | Environment | Multiplier |
 |-------------|------------|
@@ -249,15 +249,22 @@ These factors affect the outcome of a crash rather than crash frequency. They ar
 
 ## Model Architecture
 
+### Unified Factors (Affect Both Models)
+Some factors affect both crash likelihood and severity. These are asked once with separate multipliers:
+```
+Driving Environment → crashRiskMultiplier + fatalityRiskMultiplier
+Vehicle Safety → crashRiskMultiplier + fatalityRiskMultiplier
+```
+
 ### Crash Risk Model
 ```
 Crash Risk = Experience × Phone Use × Driving Style × Alertness
-           × Impairment × Time of Day × Weather × Route Type × ADAS
+           × Impairment × Time of Day × Weather × Environment × Vehicle Safety
 ```
 
 ### Severity Risk Model (Fatality Given Crash)
 ```
-Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment
+Severity Risk = Vehicle Size × Seatbelt × Environment × Vehicle Safety
 ```
 
 ### Combined Fatality Risk
@@ -279,8 +286,8 @@ These factor pairs have correlation and should not both use full multipliers:
 | Alertness/Fatigue | Time of Day | Night driving stats include fatigued drivers | Time of Day uses reduced multipliers |
 | Alcohol | Time of Day | Night driving stats include drunk drivers | Time of Day uses reduced multipliers |
 | Driving Style | Phone Use | Aggressive drivers are often distracted | Accepted as separate behavioral choices |
-| ADAS (crash risk) | Vehicle Age (severity) | Newer vehicles have more ADAS | ADAS = crash prevention only; Vehicle Age = crashworthiness only |
-| Route Type (crash risk) | Crash Environment (severity) | Rural roads affect both frequency and severity | Route Type = road design; Crash Environment = EMS response/crash severity |
+
+Note: Route Type/Crash Environment and ADAS/Vehicle Age have been merged into unified factors (Driving Environment and Vehicle Safety) that provide separate multipliers for crash risk and fatality risk.
 
 ### Sources Summary
 

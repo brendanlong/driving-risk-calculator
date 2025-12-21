@@ -14,6 +14,14 @@
     </header>
 
     <main>
+      <section class="calculator unified-calculator">
+        <h2 class="section-title">Vehicle & Environment</h2>
+        <p class="section-description">These factors affect both crash likelihood and severity.</p>
+        <form id="unified-form">
+          <!-- Unified factors will be dynamically inserted here -->
+        </form>
+      </section>
+
       <section class="calculator">
         <h2 class="section-title">Crash Risk Factors</h2>
         <p class="section-description">These factors affect how likely you are to be involved in a crash.</p>
@@ -136,13 +144,20 @@
               <li><strong>Fatality Risk</strong> - How likely you are to die in a crash (severity × frequency)</li>
             </ul>
 
+            <h3>Unified Factors</h3>
+            <p>Some factors affect both crash likelihood AND crash severity. These "unified factors" are asked once and apply to both calculations:</p>
+            <ul>
+              <li><strong>Driving Environment:</strong> Rural roads have higher crash rates (road design) AND more severe outcomes (higher speeds, longer EMS response)</li>
+              <li><strong>Vehicle Safety:</strong> Modern vehicles have crash <em>prevention</em> technology (ADAS) AND better <em>crashworthiness</em> (structure, airbags)</li>
+            </ul>
+
             <h3>Crash Risk Formula</h3>
-            <code>Crash Risk = Experience × Phone Use × Driving Style × Alertness × Impairment × Time of Day × Weather × Route Type × ADAS</code>
+            <code>Crash Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety</code>
             <p>The average driver files a collision claim approximately once every <strong>17.9 years</strong>. Your expected time between crashes is calculated by dividing this baseline by your risk multiplier.</p>
 
             <h3>Fatality Risk Formula</h3>
             <code>Fatality Risk = Crash Risk × Severity Risk</code>
-            <code>Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment</code>
+            <code>Severity Risk = Vehicle Size × Seatbelt × Environment × Vehicle Safety</code>
             <p>Severity factors don't affect whether you crash, but they dramatically affect your survival odds if you do. A safe driver in a small car without a seatbelt may have very different fatality risk than their crash risk alone suggests.</p>
 
             <h3>Baseline Fatality Statistics</h3>
@@ -158,14 +173,6 @@
               <li>A careful driver (low crash risk) in a minicar without a seatbelt has <em>high</em> fatality risk per crash</li>
               <li>A riskier driver in a large SUV with full ADAS has <em>lower</em> fatality risk per crash, but more crashes</li>
               <li>The combined model captures both dimensions of driving safety</li>
-            </ul>
-
-            <h3>Avoiding double-counting</h3>
-            <p>Some factors affect both crash frequency and severity. We've carefully separated them:</p>
-            <ul>
-              <li><strong>Route Type vs Crash Environment:</strong> Route type (crash risk) captures road design effects on crash frequency. Crash environment (severity) captures EMS response time and crash severity differences.</li>
-              <li><strong>Active vs Passive Safety:</strong> ADAS (crash risk) includes only crash <em>prevention</em> features (AEB, FCW). Vehicle Age (severity) captures <em>crashworthiness</em> (structure, airbags, ESC's rollover protection).</li>
-              <li><strong>ESC:</strong> Electronic Stability Control prevents some crashes AND reduces rollover fatality. We capture it primarily in severity (vehicle age) since its 75% rollover fatality reduction is its largest effect.</li>
             </ul>
 
             <h3>Limitations</h3>
@@ -210,9 +217,20 @@
     // Current selections (will be updated by forms)
     let currentSelections = getDefaultSelections();
     let currentSeveritySelections = getDefaultSeveritySelections();
+    let currentUnifiedSelections = getDefaultUnifiedSelections();
 
-    // Initialize both forms
+    // Initialize all forms
     function initializeForm() {
+      // Initialize unified factors form
+      const unifiedForm = document.getElementById('unified-form');
+      unifiedForm.innerHTML = '';
+
+      for (const factorId of Object.keys(UNIFIED_FACTORS)) {
+        const factor = UNIFIED_FACTORS[factorId];
+        const fieldset = createUnifiedFactorFieldset(factor);
+        unifiedForm.appendChild(fieldset);
+      }
+
       // Initialize crash risk form
       const riskForm = document.getElementById('risk-form');
       riskForm.innerHTML = '';
@@ -236,6 +254,9 @@
       // Populate sources list
       const sourcesList = document.getElementById('sources-list');
       const uniqueSources = new Map();
+      for (const factor of Object.values(UNIFIED_FACTORS)) {
+        uniqueSources.set(factor.source, factor.sourceUrl);
+      }
       for (const factor of Object.values(FACTORS)) {
         uniqueSources.set(factor.source, factor.sourceUrl);
       }
@@ -339,6 +360,99 @@
       return fieldset;
     }
 
+    // Create a fieldset for a unified factor (affects both crash and fatality risk)
+    function createUnifiedFactorFieldset(factor) {
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'factor unified-factor';
+
+      const legend = document.createElement('legend');
+      legend.textContent = factor.name;
+      fieldset.appendChild(legend);
+
+      const description = document.createElement('p');
+      description.className = 'factor-description';
+      description.textContent = factor.description;
+      fieldset.appendChild(description);
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'options';
+
+      factor.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = factor.id;
+        input.value = index;
+        input.checked = option.isDefault;
+        input.dataset.formType = 'unified';
+        input.addEventListener('change', handleSelectionChange);
+
+        const optionText = document.createElement('span');
+        optionText.className = 'option-text';
+
+        const optionLabel = document.createElement('span');
+        optionLabel.className = 'option-label';
+        optionLabel.textContent = option.label;
+
+        const optionMultiplier = document.createElement('span');
+        optionMultiplier.className = 'option-multiplier unified-multiplier';
+        optionMultiplier.innerHTML = `<span class="crash-mult">${formatMultiplier(option.crashRiskMultiplier)}</span> / <span class="fatality-mult">${formatMultiplier(option.fatalityRiskMultiplier)}</span>`;
+
+        optionText.appendChild(optionLabel);
+        optionText.appendChild(optionMultiplier);
+
+        label.appendChild(input);
+        label.appendChild(optionText);
+        optionsDiv.appendChild(label);
+      });
+
+      fieldset.appendChild(optionsDiv);
+
+      // Add multiplier legend
+      const multiplierLegend = document.createElement('p');
+      multiplierLegend.className = 'multiplier-legend';
+      multiplierLegend.innerHTML = '<small>Shows: <span class="crash-mult">Crash Risk</span> / <span class="fatality-mult">Fatality Risk</span></small>';
+      fieldset.appendChild(multiplierLegend);
+
+      // Add collapsible explanation section
+      const details = document.createElement('details');
+      details.className = 'factor-details';
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'Why this matters';
+      details.appendChild(summary);
+
+      const detailsContent = document.createElement('div');
+      detailsContent.className = 'factor-details-content';
+
+      const methodology = document.createElement('p');
+      methodology.className = 'factor-methodology';
+      methodology.textContent = factor.methodology;
+      detailsContent.appendChild(methodology);
+
+      // Add option explanations
+      const optionsList = document.createElement('ul');
+      optionsList.className = 'option-explanations';
+      factor.options.forEach(option => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${option.label}</strong> (crash: ${option.crashRiskMultiplier}x, fatality: ${option.fatalityRiskMultiplier}x): ${option.explanation}`;
+        optionsList.appendChild(li);
+      });
+      detailsContent.appendChild(optionsList);
+
+      const sourceLink = document.createElement('p');
+      sourceLink.className = 'factor-source';
+      sourceLink.innerHTML = `Source: <a href="${factor.sourceUrl}" target="_blank" rel="noopener">${factor.source}</a>`;
+      detailsContent.appendChild(sourceLink);
+
+      details.appendChild(detailsContent);
+      fieldset.appendChild(details);
+
+      return fieldset;
+    }
+
     // Format multiplier for display
     function formatMultiplier(value) {
       if (value === 1.0) return '1.0x (average)';
@@ -354,20 +468,22 @@
 
       if (formType === 'crash') {
         currentSelections[factorId] = optionIndex;
-      } else {
+      } else if (formType === 'severity') {
         currentSeveritySelections[factorId] = optionIndex;
+      } else if (formType === 'unified') {
+        currentUnifiedSelections[factorId] = optionIndex;
       }
       updateResults();
     }
 
     // Update the results display
     function updateResults() {
-      // Calculate crash risk
-      const crashResults = calculateRisk(currentSelections);
+      // Calculate crash risk (includes unified factors)
+      const crashResults = calculateRisk(currentSelections, currentUnifiedSelections);
       const crashRiskLevel = getRiskLevel(crashResults.totalMultiplier);
 
-      // Calculate severity risk
-      const severityResults = calculateSeverityRisk(currentSeveritySelections);
+      // Calculate severity risk (includes unified factors)
+      const severityResults = calculateSeverityRisk(currentSeveritySelections, currentUnifiedSelections);
 
       // Calculate combined fatality risk
       const fatalityResults = calculateCombinedFatalityRisk(crashResults, severityResults);

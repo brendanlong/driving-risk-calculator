@@ -275,76 +275,6 @@ const FACTORS = {
         explanation: "Ice causes severe traction loss. Crash risk doubles or more in icy conditions."
       }
     ]
-  },
-
-  routeType: {
-    id: "routeType",
-    name: "Route Type",
-    description: "What type of roads do you typically drive on?",
-    source: "NHTSA Rural/Urban Traffic Fatalities",
-    sourceUrl: "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599",
-    methodology: "Rural non-Interstate roads have higher crash rates due to road design (undivided, no shoulders) and more roadway departures. Interstates eliminate cross-traffic and head-on collision geometry. Note: Multipliers reflect crash frequency; severity differences (EMS response time, speed) are partially captured in the fatality risk section.",
-    options: [
-      {
-        label: "Mostly Interstate/divided highways",
-        value: 0.85,
-        isDefault: false,
-        explanation: "Interstates have lowest crash rates due to divided lanes, no cross-traffic, and consistent design."
-      },
-      {
-        label: "Mostly urban/suburban streets",
-        value: 1.0,
-        isDefault: true,
-        explanation: "Baseline: Urban arterials with typical traffic and intersection patterns."
-      },
-      {
-        label: "Mix of urban and rural roads",
-        value: 1.15,
-        isDefault: false,
-        explanation: "Rural roads have higher crash rates due to road design and more roadway departure crashes."
-      },
-      {
-        label: "Mostly rural/undivided highways",
-        value: 1.3,
-        isDefault: false,
-        explanation: "Rural undivided roads have higher crash rates: head-on collision geometry and roadway departures are common."
-      }
-    ]
-  },
-
-  adas: {
-    id: "adas",
-    name: "Active Safety Features (Crash Prevention)",
-    description: "What crash-prevention technology does your vehicle have?",
-    source: "IIHS AEB Effectiveness Studies; MITRE AEB Study",
-    sourceUrl: "https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue",
-    methodology: "Automatic Emergency Braking (AEB) reduces front-to-rear crashes by 50%+. Front-to-rear crashes are ~30% of all crashes, so net effect is ~15% overall reduction. These are active systems that prevent crashes from occurring.",
-    options: [
-      {
-        label: "Full ADAS suite (AEB, FCW, BSM, LDW, lane centering)",
-        value: 0.75,
-        isDefault: false,
-        explanation: "Full ADAS suite provides ~25% crash reduction through automatic intervention and warnings across multiple crash types."
-      },
-      {
-        label: "Has AEB and Forward Collision Warning",
-        value: 0.85,
-        isDefault: false,
-        explanation: "AEB reduces front-to-rear crashes by ~50%. FCW provides additional warning for driver intervention."
-      },
-      {
-        label: "Basic warnings only (FCW or BSM, no automatic braking)",
-        value: 0.95,
-        isDefault: false,
-        explanation: "Warning systems help but are less effective than automatic intervention."
-      },
-      {
-        label: "No advanced crash prevention features",
-        value: 1.0,
-        isDefault: true,
-        explanation: "Baseline: Vehicle relies on driver attention without active crash prevention technology."
-      }
-    ]
   }
 };
 
@@ -433,74 +363,96 @@ const SEVERITY_FACTORS = {
         explanation: "Unbelted occupants are ~2.3x more likely to die in a crash. 44% of fatalities are unbelted despite being only 9% of vehicle occupants."
       }
     ]
-  },
+  }
+};
 
-  vehicleAge: {
-    id: "vehicleAge",
-    name: "Vehicle Age & Crashworthiness",
-    description: "How old is your vehicle and what crash test ratings does it have?",
-    source: "IIHS Vehicle Safety Trends; NHTSA NCAP",
-    sourceUrl: "https://www.iihs.org/ratings",
-    methodology: "Newer vehicles have significantly better crash protection due to improved structural design, airbag coverage, and materials. ESC (mandatory since 2012) reduces fatal single-vehicle rollovers by up to 75% for SUVs. This factor captures passive safety (survivability), not active crash prevention.",
+/**
+ * Unified factors - these affect BOTH crash risk and fatality risk.
+ * Each option provides separate multipliers for crash frequency and crash severity.
+ * This reduces redundant questions where one answer logically determines both risks.
+ */
+const UNIFIED_FACTORS = {
+  drivingEnvironment: {
+    id: "drivingEnvironment",
+    name: "Driving Environment",
+    description: "What type of roads and areas do you typically drive in?",
+    source: "NHTSA Rural/Urban Traffic Fatalities; DOT Rural Roadway Safety",
+    sourceUrl: "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599",
+    methodology: "Road type affects crash frequency (road design, cross-traffic) while location affects crash severity (EMS response time, speed, roadside hazards). Rural roads have both higher crash rates AND more severe outcomes.",
     options: [
       {
-        label: "Recent model (2020+) with top safety ratings",
-        value: 0.75,
+        label: "Mostly Interstate/divided highways in urban areas",
+        crashRiskMultiplier: 0.85,
+        fatalityRiskMultiplier: 0.85,
         isDefault: false,
-        explanation: "Modern vehicles have advanced structural designs, multiple airbags, and refined crumple zones that significantly improve survivability."
+        explanation: "Interstates have lowest crash rates (no cross-traffic, divided lanes) and urban areas have quick EMS response."
       },
       {
-        label: "2015-2019 with good safety ratings",
-        value: 0.9,
-        isDefault: false,
-        explanation: "Vehicles from this era have good crash protection with side airbags, ESC, and improved structural design."
-      },
-      {
-        label: "2012-2014 (has ESC)",
-        value: 1.0,
+        label: "Mostly urban/suburban streets",
+        crashRiskMultiplier: 1.0,
+        fatalityRiskMultiplier: 1.0,
         isDefault: true,
-        explanation: "Baseline: ESC became mandatory in 2012. These vehicles have modern passive safety basics."
+        explanation: "Baseline: Represents typical urban/suburban driving patterns with average crash frequency and EMS response times."
       },
       {
-        label: "2005-2011 (may lack ESC, side airbags)",
-        value: 1.3,
+        label: "Mix of urban and rural roads",
+        crashRiskMultiplier: 1.15,
+        fatalityRiskMultiplier: 1.0,
         isDefault: false,
-        explanation: "Older vehicles may lack ESC (which reduces rollover fatality by 75%) and comprehensive airbag coverage."
+        explanation: "Rural roads have higher crash rates due to road design. Mixed environment has average severity."
       },
       {
-        label: "Pre-2005 vehicle",
-        value: 1.6,
+        label: "Mostly rural/undivided highways",
+        crashRiskMultiplier: 1.3,
+        fatalityRiskMultiplier: 1.25,
         isDefault: false,
-        explanation: "Vehicles from this era have significantly less crash protection. Many lack side airbags and advanced crumple zone design."
+        explanation: "Rural roads have higher crash rates AND longer EMS response times, higher speeds, and more fixed-object collisions."
       }
     ]
   },
 
-  crashLocation: {
-    id: "crashLocation",
-    name: "Typical Crash Environment",
-    description: "If you were in a crash, where would it most likely occur?",
-    source: "NHTSA Rural/Urban Fatalities; DOT Rural Roadway Safety",
-    sourceUrl: "https://www.transportation.gov/rural/safety",
-    methodology: "Rural crashes are more severe due to higher speeds, longer EMS response times (often exceeding the 'Golden Hour'), and less forgiving roadsides. 64% of rural fatalities involve roadway departure into trees/poles vs 37% urban. This captures severity independent of crash frequency.",
+  vehicleSafety: {
+    id: "vehicleSafety",
+    name: "Vehicle Safety Technology",
+    description: "What safety features and technology does your vehicle have?",
+    source: "IIHS AEB Effectiveness; IIHS Vehicle Safety Trends; NHTSA NCAP",
+    sourceUrl: "https://www.iihs.org/ratings",
+    methodology: "Newer vehicles have both active safety (AEB, FCW - prevents crashes) and passive safety (structure, airbags - survives crashes). AEB reduces front-to-rear crashes by 50%+. Modern structures improve survivability by 25%+.",
     options: [
       {
-        label: "Urban/suburban area (quick EMS response)",
-        value: 0.85,
+        label: "2020+ with full ADAS (AEB, FCW, BSM, lane assist)",
+        crashRiskMultiplier: 0.75,
+        fatalityRiskMultiplier: 0.75,
         isDefault: false,
-        explanation: "Urban areas have faster EMS response times and proximity to trauma centers, improving survival odds."
+        explanation: "Full ADAS prevents ~25% of crashes. Modern structure and airbags significantly improve survivability."
       },
       {
-        label: "Mix of urban and rural",
-        value: 1.0,
+        label: "2015-2019 with AEB and good safety ratings",
+        crashRiskMultiplier: 0.85,
+        fatalityRiskMultiplier: 0.9,
+        isDefault: false,
+        explanation: "AEB reduces rear-end crashes by ~50%. Good structural design with comprehensive airbag coverage."
+      },
+      {
+        label: "2012-2019 with basic safety (ESC, no ADAS)",
+        crashRiskMultiplier: 1.0,
+        fatalityRiskMultiplier: 1.0,
         isDefault: true,
-        explanation: "Baseline: Average mix of crash locations with typical EMS response times."
+        explanation: "Baseline: ESC became mandatory in 2012. Represents typical vehicle with modern passive safety but no active crash prevention."
       },
       {
-        label: "Rural area (longer EMS response)",
-        value: 1.25,
+        label: "2005-2011 (may lack ESC and side airbags)",
+        crashRiskMultiplier: 1.0,
+        fatalityRiskMultiplier: 1.3,
         isDefault: false,
-        explanation: "Rural crashes have longer EMS response, higher speeds, and more fixed-object collisions (trees, poles)."
+        explanation: "No active crash prevention. May lack ESC (75% rollover fatality reduction) and comprehensive airbags."
+      },
+      {
+        label: "Pre-2005 vehicle",
+        crashRiskMultiplier: 1.0,
+        fatalityRiskMultiplier: 1.6,
+        isDefault: false,
+        explanation: "No active safety features. Significantly less crash protection in structure and airbag coverage."
       }
     ]
   }
@@ -510,12 +462,14 @@ const SEVERITY_FACTORS = {
  * Calculate total risk based on selected options.
  *
  * @param {Object} selections - Map of factorId to selected option index
+ * @param {Object} unifiedSelections - Map of unified factorId to selected option index
  * @returns {Object} Risk calculation results
  */
-function calculateRisk(selections) {
+function calculateRisk(selections, unifiedSelections = {}) {
   let totalMultiplier = 1.0;
   const breakdown = [];
 
+  // Apply standard crash risk factors
   for (const factorId of Object.keys(FACTORS)) {
     const factor = FACTORS[factorId];
     const selectedIndex = selections[factorId] ?? getDefaultIndex(factor);
@@ -534,6 +488,26 @@ function calculateRisk(selections) {
     });
   }
 
+  // Apply unified factors (crash risk component)
+  for (const factorId of Object.keys(UNIFIED_FACTORS)) {
+    const factor = UNIFIED_FACTORS[factorId];
+    const selectedIndex = unifiedSelections[factorId] ?? getDefaultUnifiedIndex(factor);
+    const option = factor.options[selectedIndex];
+
+    totalMultiplier *= option.crashRiskMultiplier;
+
+    breakdown.push({
+      factorId: factor.id,
+      factorName: factor.name,
+      selection: option.label,
+      multiplier: option.crashRiskMultiplier,
+      explanation: option.explanation,
+      source: factor.source,
+      sourceUrl: factor.sourceUrl,
+      isUnified: true
+    });
+  }
+
   // Calculate derived metrics
   const percentageChange = (totalMultiplier - 1) * 100;
   const expectedYearsBetweenCrashes = BASELINE_YEARS_BETWEEN_CRASHES / totalMultiplier;
@@ -544,7 +518,7 @@ function calculateRisk(selections) {
     comparisonText: formatComparison(percentageChange),
     expectedYearsBetweenCrashes: roundTo(expectedYearsBetweenCrashes, 1),
     breakdown,
-    formula: "Total Risk = Experience × Phone Use × Driving Style × Alertness × Impairment × Time of Day × Weather × Route Type × ADAS"
+    formula: "Total Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety"
   };
 }
 
@@ -604,12 +578,14 @@ function getRiskLevel(multiplier) {
  * This measures the likelihood of death or serious injury given a crash occurs.
  *
  * @param {Object} selections - Map of factorId to selected option index
+ * @param {Object} unifiedSelections - Map of unified factorId to selected option index
  * @returns {Object} Severity risk calculation results
  */
-function calculateSeverityRisk(selections) {
+function calculateSeverityRisk(selections, unifiedSelections = {}) {
   let totalMultiplier = 1.0;
   const breakdown = [];
 
+  // Apply standard severity factors
   for (const factorId of Object.keys(SEVERITY_FACTORS)) {
     const factor = SEVERITY_FACTORS[factorId];
     const selectedIndex = selections[factorId] ?? getDefaultSeverityIndex(factor);
@@ -628,6 +604,26 @@ function calculateSeverityRisk(selections) {
     });
   }
 
+  // Apply unified factors (fatality risk component)
+  for (const factorId of Object.keys(UNIFIED_FACTORS)) {
+    const factor = UNIFIED_FACTORS[factorId];
+    const selectedIndex = unifiedSelections[factorId] ?? getDefaultUnifiedIndex(factor);
+    const option = factor.options[selectedIndex];
+
+    totalMultiplier *= option.fatalityRiskMultiplier;
+
+    breakdown.push({
+      factorId: factor.id,
+      factorName: factor.name,
+      selection: option.label,
+      multiplier: option.fatalityRiskMultiplier,
+      explanation: option.explanation,
+      source: factor.source,
+      sourceUrl: factor.sourceUrl,
+      isUnified: true
+    });
+  }
+
   const percentageChange = (totalMultiplier - 1) * 100;
 
   return {
@@ -635,7 +631,7 @@ function calculateSeverityRisk(selections) {
     percentageChange: roundTo(percentageChange, 0),
     comparisonText: formatSeverityComparison(percentageChange),
     breakdown,
-    formula: "Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment"
+    formula: "Severity Risk = Vehicle Size × Seatbelt × Environment × Vehicle Safety"
   };
 }
 
@@ -700,6 +696,24 @@ function getDefaultSeveritySelections() {
 }
 
 /**
+ * Get the index of the default option for a unified factor.
+ */
+function getDefaultUnifiedIndex(factor) {
+  return factor.options.findIndex(opt => opt.isDefault);
+}
+
+/**
+ * Get default selections for unified factors.
+ */
+function getDefaultUnifiedSelections() {
+  const selections = {};
+  for (const factorId of Object.keys(UNIFIED_FACTORS)) {
+    selections[factorId] = getDefaultUnifiedIndex(UNIFIED_FACTORS[factorId]);
+  }
+  return selections;
+}
+
+/**
  * Format comparison text for severity risk.
  */
 function formatSeverityComparison(percentageChange) {
@@ -728,11 +742,13 @@ function getFatalityRiskLevel(multiplier) {
 if (typeof window !== "undefined") {
   window.FACTORS = FACTORS;
   window.SEVERITY_FACTORS = SEVERITY_FACTORS;
+  window.UNIFIED_FACTORS = UNIFIED_FACTORS;
   window.calculateRisk = calculateRisk;
   window.calculateSeverityRisk = calculateSeverityRisk;
   window.calculateCombinedFatalityRisk = calculateCombinedFatalityRisk;
   window.getDefaultSelections = getDefaultSelections;
   window.getDefaultSeveritySelections = getDefaultSeveritySelections;
+  window.getDefaultUnifiedSelections = getDefaultUnifiedSelections;
   window.getRiskLevel = getRiskLevel;
   window.getFatalityRiskLevel = getFatalityRiskLevel;
   window.BASELINE_YEARS_BETWEEN_CRASHES = BASELINE_YEARS_BETWEEN_CRASHES;
@@ -744,11 +760,13 @@ if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     FACTORS,
     SEVERITY_FACTORS,
+    UNIFIED_FACTORS,
     calculateRisk,
     calculateSeverityRisk,
     calculateCombinedFatalityRisk,
     getDefaultSelections,
     getDefaultSeveritySelections,
+    getDefaultUnifiedSelections,
     getRiskLevel,
     getFatalityRiskLevel,
     BASELINE_YEARS_BETWEEN_CRASHES,

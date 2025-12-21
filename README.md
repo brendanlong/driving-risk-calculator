@@ -15,15 +15,21 @@ python3 -m http.server 8000
 
 The calculator uses two separate multiplicative models:
 
+### Unified Factors (Affect Both)
+Some factors affect both crash likelihood and severity. These are asked once:
+```
+Environment & Vehicle Safety → applies to both Crash Risk and Severity Risk
+```
+
 ### Crash Risk (Frequency)
 ```
 Crash Risk = Experience × Phone Use × Driving Style × Alertness
-           × Impairment × Time of Day × Weather × Route Type × ADAS
+           × Impairment × Time of Day × Weather × Environment × Vehicle Safety
 ```
 
 ### Severity Risk (Fatality Given Crash)
 ```
-Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment
+Severity Risk = Vehicle Size × Seatbelt × Environment × Vehicle Safety
 ```
 
 ### Combined Fatality Risk
@@ -42,6 +48,15 @@ All factors default to 1.0x (average behavior). Selecting safer behaviors reduce
 - **Lifetime fatality odds**: Expressed as "1 in X" over a 50-year driving career
 - **Breakdown tables**: Show each factor's contribution with source citations
 
+## Unified Factors (Affect Both Crash and Fatality Risk)
+
+These factors affect both crash likelihood and severity. Each option has two multipliers.
+
+| Factor | Crash Risk Range | Fatality Risk Range | Source |
+|--------|------------------|---------------------|--------|
+| **Driving Environment** | 0.85x – 1.3x | 0.85x – 1.25x | NHTSA Rural/Urban Fatalities |
+| **Vehicle Safety Technology** | 0.75x – 1.0x | 0.75x – 1.6x | IIHS AEB/Vehicle Safety |
+
 ## Crash Risk Factors
 
 These factors affect how likely you are to be involved in a crash.
@@ -55,8 +70,6 @@ These factors affect how likely you are to be involved in a crash.
 | **Alcohol/Impairment** | 1.0x – 10.0x | NHTSA Drunk Driving Statistics |
 | **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
 | **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
-| **Route Type** | 0.85x – 1.3x | NHTSA Rural/Urban Fatalities |
-| **Active Safety (ADAS)** | 0.75x – 1.0x | IIHS AEB Effectiveness |
 
 ## Severity/Fatality Risk Factors
 
@@ -66,8 +79,6 @@ These factors affect how likely you are to be killed or seriously injured if a c
 |--------|-------|--------|
 | **Vehicle Size/Type** | 0.7x – 4.0x | IIHS Driver Death Rates |
 | **Seatbelt Usage** | 1.0x – 2.3x | NHTSA Seatbelt Statistics |
-| **Vehicle Age & Crashworthiness** | 0.75x – 1.6x | IIHS Vehicle Safety Trends |
-| **Crash Environment** | 0.85x – 1.25x | NHTSA Rural/Urban Fatalities |
 
 ### Why These Factors?
 
@@ -83,6 +94,12 @@ Research shows that factors affecting crash frequency are different from factors
 - A careful driver (low crash risk) in a minicar without a seatbelt has *high* fatality risk per crash
 - A riskier driver in a large SUV with modern safety features has *lower* fatality risk per crash, but more crashes
 - The combined model captures both dimensions of driving safety
+
+### Unified Factors
+
+Some factors naturally affect both crash likelihood and severity. Rather than asking redundant questions, these are asked once with separate multipliers for each risk type:
+- **Driving Environment**: Rural roads have higher crash rates (road design) AND more severe outcomes (higher speeds, longer EMS response)
+- **Vehicle Safety**: Modern vehicles have crash *prevention* technology (ADAS) AND better *crashworthiness* (structure, airbags)
 
 ### Example Calculations
 
