@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driving Risk Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Driving Risk Calculator</h1>
+      <p class="subtitle">See how your driving behavior affects your crash risk compared to the average driver.</p>
+    </header>
+
+    <main>
+      <section class="calculator">
+        <form id="risk-form">
+          <!-- Factors will be dynamically inserted here -->
+        </form>
+      </section>
+
+      <section class="results" id="results">
+        <h2>Your Risk Profile</h2>
+
+        <div class="result-summary">
+          <div class="result-main">
+            <span class="multiplier" id="multiplier">1.0x</span>
+            <span class="multiplier-label">relative crash risk</span>
+          </div>
+          <div class="result-comparison" id="comparison">
+            about average
+          </div>
+        </div>
+
+        <div class="result-details">
+          <div class="detail-card">
+            <span class="detail-value" id="years-between">17.9</span>
+            <span class="detail-label">expected years between crashes</span>
+          </div>
+          <div class="detail-card">
+            <span class="detail-value" id="risk-level">Average Risk</span>
+            <span class="detail-label">risk category</span>
+          </div>
+        </div>
+
+        <details class="breakdown-section">
+          <summary>View calculation breakdown</summary>
+          <div class="breakdown-content">
+            <p class="formula" id="formula"></p>
+            <table class="breakdown-table" id="breakdown-table">
+              <thead>
+                <tr>
+                  <th>Factor</th>
+                  <th>Your Selection</th>
+                  <th>Multiplier</th>
+                  <th>Source</th>
+                </tr>
+              </thead>
+              <tbody id="breakdown-body">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="methodology">
+        <details>
+          <summary>About this calculator</summary>
+          <div class="methodology-content">
+            <h3>How it works</h3>
+            <p>This calculator multiplies risk factors together to estimate your relative crash risk compared to an average driver. Each factor is based on published research from traffic safety organizations.</p>
+
+            <h3>Formula</h3>
+            <code>Total Risk = Experience × Phone Use × Driving Style × Alertness</code>
+
+            <h3>Baseline</h3>
+            <p>The average driver files a collision claim approximately once every <strong>17.9 years</strong>. Your expected time between crashes is calculated by dividing this baseline by your risk multiplier.</p>
+
+            <h3>Why these factors?</h3>
+            <p>These four factors were selected because they:</p>
+            <ul>
+              <li>Have strong research support with quantifiable risk multipliers</li>
+              <li>Are under the driver's direct control (behavioral, not demographic)</li>
+              <li>Are independent enough to avoid double-counting</li>
+              <li>Are easy to self-assess honestly</li>
+            </ul>
+
+            <h3>Limitations</h3>
+            <ul>
+              <li>This is an estimate based on population-level statistics, not a prediction of individual outcomes</li>
+              <li>Other factors (vehicle type, road conditions, location) also affect risk but are not included in this MVP</li>
+              <li>Self-assessment may not perfectly reflect actual behavior</li>
+            </ul>
+
+            <h3>Sources</h3>
+            <ul id="sources-list">
+              <!-- Dynamically populated -->
+            </ul>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <footer>
+      <p>Risk multipliers derived from research by NHTSA, CDC, IIHS, Cambridge Mobile Telematics, AAA Foundation, and Tesla Safety Score data.</p>
+    </footer>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script>
+    // Current selections (will be updated by form)
+    let currentSelections = getDefaultSelections();
+
+    // Initialize the form
+    function initializeForm() {
+      const form = document.getElementById('risk-form');
+      form.innerHTML = '';
+
+      for (const factorId of Object.keys(FACTORS)) {
+        const factor = FACTORS[factorId];
+        const fieldset = createFactorFieldset(factor);
+        form.appendChild(fieldset);
+      }
+
+      // Populate sources list
+      const sourcesList = document.getElementById('sources-list');
+      const uniqueSources = new Map();
+      for (const factor of Object.values(FACTORS)) {
+        uniqueSources.set(factor.source, factor.sourceUrl);
+      }
+      sourcesList.innerHTML = '';
+      for (const [source, url] of uniqueSources) {
+        const li = document.createElement('li');
+        li.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${source}</a>`;
+        sourcesList.appendChild(li);
+      }
+
+      updateResults();
+    }
+
+    // Create a fieldset for a single factor
+    function createFactorFieldset(factor) {
+      const fieldset = document.createElement('fieldset');
+      fieldset.className = 'factor';
+
+      const legend = document.createElement('legend');
+      legend.textContent = factor.name;
+      fieldset.appendChild(legend);
+
+      const description = document.createElement('p');
+      description.className = 'factor-description';
+      description.textContent = factor.description;
+      fieldset.appendChild(description);
+
+      const optionsDiv = document.createElement('div');
+      optionsDiv.className = 'options';
+
+      factor.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+
+        const input = document.createElement('input');
+        input.type = 'radio';
+        input.name = factor.id;
+        input.value = index;
+        input.checked = option.isDefault;
+        input.addEventListener('change', handleSelectionChange);
+
+        const optionText = document.createElement('span');
+        optionText.className = 'option-text';
+
+        const optionLabel = document.createElement('span');
+        optionLabel.className = 'option-label';
+        optionLabel.textContent = option.label;
+
+        const optionMultiplier = document.createElement('span');
+        optionMultiplier.className = 'option-multiplier';
+        optionMultiplier.textContent = formatMultiplier(option.value);
+
+        optionText.appendChild(optionLabel);
+        optionText.appendChild(optionMultiplier);
+
+        label.appendChild(input);
+        label.appendChild(optionText);
+        optionsDiv.appendChild(label);
+      });
+
+      fieldset.appendChild(optionsDiv);
+
+      // Add source citation
+      const sourceDiv = document.createElement('div');
+      sourceDiv.className = 'factor-source';
+      sourceDiv.innerHTML = `Source: <a href="${factor.sourceUrl}" target="_blank" rel="noopener">${factor.source}</a>`;
+      fieldset.appendChild(sourceDiv);
+
+      return fieldset;
+    }
+
+    // Format multiplier for display
+    function formatMultiplier(value) {
+      if (value === 1.0) return '1.0x (average)';
+      if (value < 1) return `${value}x (safer)`;
+      return `${value}x (riskier)`;
+    }
+
+    // Handle selection changes
+    function handleSelectionChange(event) {
+      const factorId = event.target.name;
+      const optionIndex = parseInt(event.target.value, 10);
+      currentSelections[factorId] = optionIndex;
+      updateResults();
+    }
+
+    // Update the results display
+    function updateResults() {
+      const results = calculateRisk(currentSelections);
+      const riskLevel = getRiskLevel(results.totalMultiplier);
+
+      // Update main result
+      const multiplierEl = document.getElementById('multiplier');
+      multiplierEl.textContent = results.totalMultiplier + 'x';
+      multiplierEl.className = 'multiplier ' + riskLevel.level;
+
+      // Update comparison text
+      document.getElementById('comparison').textContent = results.comparisonText;
+
+      // Update detail cards
+      document.getElementById('years-between').textContent = results.expectedYearsBetweenCrashes;
+      document.getElementById('risk-level').textContent = riskLevel.label;
+      document.getElementById('risk-level').className = 'detail-value ' + riskLevel.level;
+
+      // Update formula
+      document.getElementById('formula').textContent = results.formula;
+
+      // Update breakdown table
+      const tbody = document.getElementById('breakdown-body');
+      tbody.innerHTML = '';
+
+      for (const item of results.breakdown) {
+        const row = document.createElement('tr');
+
+        const factorCell = document.createElement('td');
+        factorCell.textContent = item.factorName;
+        row.appendChild(factorCell);
+
+        const selectionCell = document.createElement('td');
+        selectionCell.textContent = item.selection;
+        row.appendChild(selectionCell);
+
+        const multiplierCell = document.createElement('td');
+        multiplierCell.textContent = item.multiplier + 'x';
+        multiplierCell.className = item.multiplier < 1 ? 'safer' : (item.multiplier > 1 ? 'riskier' : '');
+        row.appendChild(multiplierCell);
+
+        const sourceCell = document.createElement('td');
+        sourceCell.innerHTML = `<a href="${item.sourceUrl}" target="_blank" rel="noopener">${item.source}</a>`;
+        row.appendChild(sourceCell);
+
+        tbody.appendChild(row);
+      }
+
+      // Add total row
+      const totalRow = document.createElement('tr');
+      totalRow.className = 'total-row';
+      totalRow.innerHTML = `
+        <td><strong>Total</strong></td>
+        <td></td>
+        <td><strong>${results.totalMultiplier}x</strong></td>
+        <td></td>
+      `;
+      tbody.appendChild(totalRow);
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', initializeForm);
+  </script>
+</body>
+</html>
