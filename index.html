@@ -73,24 +73,24 @@
             <p>This calculator multiplies risk factors together to estimate your relative crash risk compared to an average driver. Each factor is based on published research from traffic safety organizations.</p>
 
             <h3>Formula</h3>
-            <code>Total Risk = Experience × Phone Use × Driving Style × Alertness</code>
+            <code>Total Risk = Experience × Phone Use × Driving Style × Alertness × Impairment × Time of Day × Weather × Route Type × ADAS</code>
 
             <h3>Baseline</h3>
             <p>The average driver files a collision claim approximately once every <strong>17.9 years</strong>. Your expected time between crashes is calculated by dividing this baseline by your risk multiplier.</p>
 
             <h3>Why these factors?</h3>
-            <p>These four factors were selected because they:</p>
+            <p>These factors were selected because they:</p>
             <ul>
               <li>Have strong research support with quantifiable risk multipliers</li>
               <li>Are under the driver's direct control (behavioral, not demographic)</li>
-              <li>Are independent enough to avoid double-counting</li>
+              <li>Are independent enough to avoid double-counting (correlated factors use reduced multipliers)</li>
               <li>Are easy to self-assess honestly</li>
             </ul>
 
             <h3>Limitations</h3>
             <ul>
               <li>This is an estimate based on population-level statistics, not a prediction of individual outcomes</li>
-              <li>Other factors (vehicle type, road conditions, location) also affect risk but are not included in this MVP</li>
+              <li>Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for</li>
               <li>Self-assessment may not perfectly reflect actual behavior</li>
             </ul>
 
@@ -104,7 +104,7 @@
     </main>
 
     <footer>
-      <p>Risk multipliers derived from research by NHTSA, CDC, IIHS, Cambridge Mobile Telematics, AAA Foundation, and Tesla Safety Score data.</p>
+      <p>Risk multipliers derived from research by NHTSA, CDC, IIHS, FHWA, Cambridge Mobile Telematics, AAA Foundation, and Tesla Safety Score data.</p>
     </footer>
   </div>
 
