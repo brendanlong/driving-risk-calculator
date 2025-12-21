@@ -1,0 +1,254 @@
+# Driving Risk Calculator - Future Factors
+
+## Crash Risk Factors (Frequency)
+
+Prioritized by strength of research support and independence from existing factors.
+
+### Priority 1: Alcohol/Impairment
+
+**Range:** 1.0x – 12.0x
+**Status:** Deferred from MVP due to sensitivity
+
+| Level | Multiplier | Source |
+|-------|------------|--------|
+| Sober | 1.0x | Baseline |
+| 0.05% BAC | ~2.0x | NHTSA |
+| 0.08% BAC (legal limit) | ~4.0x | NHTSA |
+| 0.10% BAC | ~7.0x | NHTSA |
+| 0.15%+ BAC | 12.0x – 25.0x | NHTSA |
+
+**Key research:**
+- Risk increases exponentially with BAC, not linearly
+- 66% of fatal crashes between midnight-3AM involve alcohol
+- Acute sleep deprivation (<4hrs) produces impairment comparable to 0.08-0.10% BAC
+
+**Sources:**
+- [NHTSA Drunk Driving Statistics](https://www.nhtsa.gov/risky-driving/drunk-driving)
+- [NHTSA Drug and Alcohol Crash Risk Study](https://www.nhtsa.gov/sites/nhtsa.gov/files/crashriskstudy-factsheet_020615.pdf)
+
+**Design notes:**
+- Consider framing as "impairment" to include cannabis, medications
+- May want graduated options rather than BAC numbers for self-assessment
+- High sensitivity - users may not answer honestly
+
+---
+
+### Priority 2: Time of Day (External/Environmental Risk)
+
+**Range:** 0.9x – 1.8x
+**Status:** Not yet implemented
+
+| Time Window | Multiplier | Notes |
+|-------------|------------|-------|
+| 9am – 6pm | 0.9x – 1.0x | Lowest risk period |
+| 6pm – 9pm | 1.1x | Rising risk |
+| 9pm – Midnight | 1.3x | Elevated |
+| Midnight – 4am | 1.6x – 1.8x | Peak external risk |
+
+**Key research:**
+- Raw fatality rate is ~3x higher at night, BUT this bundles driver impairment + environment
+- For a sober, alert driver, residual night risk is ~1.5x-1.8x (visibility + other impaired drivers)
+- 66% of drivers in fatal crashes at 2am are alcohol-impaired (external threat)
+
+**Sources:**
+- [NHTSA Time of Day and Alcohol-Impaired Driving](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/811523)
+- [NHTSA Passenger Vehicle Fatalities by Day/Night](https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/810637)
+
+**Design notes:**
+- CRITICAL: Must use reduced multipliers (1.6x-1.8x, not 2.8x) to avoid double-counting with Fatigue and Alcohol factors
+- The full 2.8x aggregate includes the assumption the driver is tired/drunk
+- Weekend nights (Fri/Sat) have additional risk from recreational drivers
+
+---
+
+### Priority 3: Weather Conditions
+
+**Range:** 1.0x – 2.0x
+**Status:** Not yet implemented
+
+| Condition | Multiplier | Notes |
+|-----------|------------|-------|
+| Clear/Dry | 1.0x | Baseline |
+| Rain (light) | 1.2x – 1.3x | Wet pavement |
+| Rain (heavy) | 1.5x | Reduced visibility + traction |
+| Snow (active) | 1.5x – 2.0x | Significant traction loss |
+| Ice | 2.0x+ | Severe traction loss |
+| First snow of season | +15% | Acclimatization effect (IRR 1.14) |
+
+**Key research:**
+- 21% of all crashes are weather-related
+- Wet pavement accounts for 70% of weather-related crashes
+- "First snow" effect: drivers need to re-learn winter driving each year
+
+**Sources:**
+- [FHWA Weather Road Impact](https://ops.fhwa.dot.gov/weather/roadimpact.htm)
+- [AAA Foundation Weather and Crashes Report](https://aaafoundation.org/wp-content/uploads/2017/12/MotorVehicleCrashesWeatherReport.pdf)
+
+**Design notes:**
+- This factor is highly controllable (choose not to drive in bad weather)
+- Could frame as "typical conditions you drive in" vs "conditions right now"
+- Interacts with driving style (aggressive driving in rain is worse than sum of parts)
+
+---
+
+### Priority 4: Route Type
+
+**Range:** 0.8x – 1.5x
+**Status:** Not yet implemented
+
+| Route Type | Fatality Rate (per 100M VMT) | Suggested Multiplier |
+|------------|------------------------------|----------------------|
+| Interstate/Divided Highway | ~1.0 | 0.8x |
+| Urban arterial | ~1.15 | 1.0x (baseline) |
+| Rural Interstate | ~1.1 | 0.9x |
+| Rural arterial (undivided) | ~2.0 | 1.5x |
+
+**Key research:**
+- Rural non-Interstate roads: 2.01 deaths/100M VMT
+- Urban roads: 1.15 deaths/100M VMT
+- Interstates eliminate cross-traffic and head-on collision geometry
+- 64% of rural fatalities involve roadway departure vs 37% urban
+
+**Sources:**
+- [NHTSA Rural/Urban Traffic Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
+- [DOT Rural Roadway Safety](https://www.transportation.gov/rural/safety)
+
+**Design notes:**
+- This blends crash frequency and severity (rural crashes are more severe due to speed and EMS response time)
+- Could ask "what type of roads do you typically drive on?"
+- May be less actionable than other factors (people drive where they need to go)
+
+---
+
+### Priority 5: ADAS Features (Crash Prevention)
+
+**Range:** 0.7x – 1.0x
+**Status:** Not yet implemented
+
+| Feature | Risk Reduction | Notes |
+|---------|----------------|-------|
+| No ADAS | 1.0x | Baseline |
+| Automatic Emergency Braking (AEB) | 0.5x for rear-end | ~50% reduction in front-to-rear crashes |
+| Forward Collision Warning (FCW) | 0.7x – 0.8x | Less effective than AEB |
+| Lane Departure Warning | ~0.9x | Modest benefit |
+| Blind Spot Detection | ~0.9x | Modest benefit |
+| Full ADAS suite | 0.7x – 0.8x | Combined effect |
+
+**Key research:**
+- AEB reduces front-to-rear crashes by 50%+
+- Front-to-rear crashes are ~30% of all crashes
+- Net effect of AEB on all crashes: ~15% reduction
+
+**Sources:**
+- [IIHS AEB Effectiveness](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
+- [MITRE AEB Study](https://www.mitre.org/news-insights/news-release/parts-announces-new-data)
+
+**Design notes:**
+- Harder to self-assess (many drivers don't know what ADAS their car has)
+- Could simplify to "vehicle model year" as proxy (post-2020 vehicles have more ADAS)
+- Some ADAS (ESC) affects severity more than frequency - see fatality section
+
+---
+
+## Fatality/Severity Risk Factors (Future)
+
+These factors affect the outcome of a crash rather than crash frequency. Would require a separate calculation or combined "injury risk" metric.
+
+### Vehicle Size/Type
+
+**Range:** 0.7x – 2.0x (fatality given crash)
+
+| Vehicle Type | Driver Death Rate (per M reg. years) | Relative Risk |
+|--------------|--------------------------------------|---------------|
+| Large SUV | ~10-20 | 0.7x |
+| Midsize SUV | ~20-30 | 0.8x |
+| Midsize sedan | ~30-50 | 1.0x (baseline) |
+| Compact car | ~50-80 | 1.3x |
+| Minicar | 150-205 | 1.8x – 2.0x |
+
+**Key research:**
+- Physics: kinetic energy = ½mv², larger vehicles have more momentum
+- In two-vehicle crashes, lighter vehicle occupants experience greater delta-V
+- Longer crumple zones in larger vehicles dissipate more energy
+
+**Sources:**
+- [IIHS Driver Death Rates](https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars)
+
+---
+
+### Seatbelt Usage
+
+**Range:** 1.0x – 2.5x (fatality given crash)
+
+| Usage | Multiplier |
+|-------|------------|
+| Always worn | 1.0x |
+| Sometimes worn | 1.5x |
+| Rarely/never worn | 2.0x – 2.5x |
+
+**Key research:**
+- 44% of vehicle occupant fatalities in 2023 were unbelted
+- Seatbelts reduce fatality risk by ~45% in front seats
+- Does NOT affect crash frequency, only outcome
+
+**Sources:**
+- [NHTSA Seatbelt Statistics](https://www.nhtsa.gov/risky-driving/seat-belts)
+
+---
+
+### Electronic Stability Control (ESC)
+
+**Range:** 0.5x – 1.0x (for rollover fatality)
+
+| Status | Multiplier |
+|--------|------------|
+| Has ESC | 0.5x for SUV rollover fatality |
+| No ESC | 1.0x |
+
+**Key research:**
+- ESC reduces fatal single-vehicle rollover risk by up to 75% for SUVs
+- Mandatory on all US vehicles since 2012
+- Primarily affects loss-of-control crash severity
+
+**Sources:**
+- [IIHS ESC Benefits](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
+
+---
+
+## Model Architecture Considerations
+
+### Current Model
+```
+Crash Risk = Experience × Phone Use × Driving Style × Alertness
+```
+
+### Proposed Extended Model
+```
+Crash Risk = Experience × Phone Use × Driving Style × Alertness
+           × Impairment × Time of Day × Weather × Route Type × ADAS
+
+Fatality Risk (given crash) = Vehicle Size × Seatbelt × ESC
+```
+
+### Double-Counting Warnings
+
+These factor pairs have correlation and should not both use full multipliers:
+
+| Factor A | Factor B | Overlap |
+|----------|----------|---------|
+| Alertness/Fatigue | Time of Day | Night driving stats include fatigued drivers |
+| Alcohol | Time of Day | Night driving stats include drunk drivers |
+| Driving Style | Phone Use | Aggressive drivers are often distracted |
+| ADAS | Vehicle Age | Newer vehicles have more ADAS |
+
+### Sources Summary
+
+- CDC Teen Driver Risk Factors
+- Cambridge Mobile Telematics Distracted Driving Reports
+- Tesla Safety Score Methodology
+- AAA Foundation for Traffic Safety (Sleep, Weather)
+- NHTSA FARS Data
+- NHTSA National Motor Vehicle Crash Causation Survey
+- IIHS Driver Death Rates and ADAS Studies
+- FHWA Weather and Road Safety Data
+- Octo Telematics Risk Analysis
