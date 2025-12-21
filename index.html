@@ -10,59 +10,133 @@
   <div class="container">
     <header>
       <h1>Driving Risk Calculator</h1>
-      <p class="subtitle">See how your driving behavior affects your crash risk compared to the average driver.</p>
+      <p class="subtitle">See how your driving behavior affects your crash and fatality risk compared to the average driver.</p>
     </header>
 
     <main>
       <section class="calculator">
+        <h2 class="section-title">Crash Risk Factors</h2>
+        <p class="section-description">These factors affect how likely you are to be involved in a crash.</p>
         <form id="risk-form">
           <!-- Factors will be dynamically inserted here -->
+        </form>
+      </section>
+
+      <section class="calculator severity-calculator">
+        <h2 class="section-title">Fatality Risk Factors</h2>
+        <p class="section-description">These factors affect how likely you are to be killed or seriously injured if a crash occurs.</p>
+        <form id="severity-form">
+          <!-- Severity factors will be dynamically inserted here -->
         </form>
       </section>
 
       <section class="results" id="results">
         <h2>Your Risk Profile</h2>
 
-        <div class="result-summary">
-          <div class="result-main">
-            <span class="multiplier" id="multiplier">1.0x</span>
-            <span class="multiplier-label">relative crash risk</span>
+        <!-- Crash Risk Results -->
+        <div class="result-block">
+          <h3 class="result-block-title">Crash Risk</h3>
+          <div class="result-summary">
+            <div class="result-main">
+              <span class="multiplier" id="multiplier">1.0x</span>
+              <span class="multiplier-label">relative crash risk</span>
+            </div>
+            <div class="result-comparison" id="comparison">
+              about average
+            </div>
           </div>
-          <div class="result-comparison" id="comparison">
-            about average
+
+          <div class="result-details">
+            <div class="detail-card">
+              <span class="detail-value" id="years-between">17.9</span>
+              <span class="detail-label">expected years between crashes</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-value" id="risk-level">Average Risk</span>
+              <span class="detail-label">risk category</span>
+            </div>
           </div>
+
+          <details class="breakdown-section">
+            <summary>View crash risk breakdown</summary>
+            <div class="breakdown-content">
+              <p class="formula" id="formula"></p>
+              <table class="breakdown-table" id="breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Factor</th>
+                    <th>Your Selection</th>
+                    <th>Multiplier</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </details>
         </div>
 
-        <div class="result-details">
-          <div class="detail-card">
-            <span class="detail-value" id="years-between">17.9</span>
-            <span class="detail-label">expected years between crashes</span>
+        <!-- Fatality Risk Results -->
+        <div class="result-block fatality-block">
+          <h3 class="result-block-title">Fatality Risk</h3>
+          <div class="result-summary">
+            <div class="result-main">
+              <span class="multiplier" id="fatality-multiplier">1.0x</span>
+              <span class="multiplier-label">relative fatality risk</span>
+            </div>
+            <div class="result-comparison" id="fatality-comparison">
+              about average
+            </div>
           </div>
-          <div class="detail-card">
-            <span class="detail-value" id="risk-level">Average Risk</span>
-            <span class="detail-label">risk category</span>
-          </div>
-        </div>
 
-        <details class="breakdown-section">
-          <summary>View calculation breakdown</summary>
-          <div class="breakdown-content">
-            <p class="formula" id="formula"></p>
-            <table class="breakdown-table" id="breakdown-table">
-              <thead>
-                <tr>
-                  <th>Factor</th>
-                  <th>Your Selection</th>
-                  <th>Multiplier</th>
-                  <th>Source</th>
-                </tr>
-              </thead>
-              <tbody id="breakdown-body">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
+          <div class="result-details result-details-triple">
+            <div class="detail-card">
+              <span class="detail-value" id="severity-multiplier">1.0x</span>
+              <span class="detail-label">severity multiplier (given crash)</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-value" id="lifetime-odds">1 in 118</span>
+              <span class="detail-label">lifetime fatality odds</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-value" id="fatality-level">Average Risk</span>
+              <span class="detail-label">fatality risk category</span>
+            </div>
           </div>
-        </details>
+
+          <details class="breakdown-section">
+            <summary>View fatality risk breakdown</summary>
+            <div class="breakdown-content">
+              <p class="formula" id="fatality-formula"></p>
+              <div class="fatality-explanation">
+                <p><strong>How this works:</strong> Your combined fatality risk is calculated by multiplying your crash risk (how likely you are to crash) by your severity risk (how likely a crash is to be fatal).</p>
+                <p class="formula-visual">
+                  <span class="formula-part">Crash Risk (<span id="crash-mult-display">1.0x</span>)</span>
+                  <span class="formula-operator">×</span>
+                  <span class="formula-part">Severity Risk (<span id="severity-mult-display">1.0x</span>)</span>
+                  <span class="formula-operator">=</span>
+                  <span class="formula-part formula-result">Combined (<span id="combined-mult-display">1.0x</span>)</span>
+                </p>
+              </div>
+              <h4>Severity Factors (affects crash outcome)</h4>
+              <table class="breakdown-table" id="severity-breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Factor</th>
+                    <th>Your Selection</th>
+                    <th>Multiplier</th>
+                    <th>Source</th>
+                  </tr>
+                </thead>
+                <tbody id="severity-breakdown-body">
+                  <!-- Dynamically populated -->
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
       </section>
 
       <section class="methodology">
@@ -70,27 +144,49 @@
           <summary>About this calculator</summary>
           <div class="methodology-content">
             <h3>How it works</h3>
-            <p>This calculator multiplies risk factors together to estimate your relative crash risk compared to an average driver. Each factor is based on published research from traffic safety organizations.</p>
+            <p>This calculator uses two separate models to estimate your driving risk:</p>
+            <ul>
+              <li><strong>Crash Risk</strong> - How likely you are to be involved in a crash (frequency)</li>
+              <li><strong>Fatality Risk</strong> - How likely you are to die in a crash (severity × frequency)</li>
+            </ul>
 
-            <h3>Formula</h3>
-            <code>Total Risk = Experience × Phone Use × Driving Style × Alertness × Impairment × Time of Day × Weather × Route Type × ADAS</code>
-
-            <h3>Baseline</h3>
+            <h3>Crash Risk Formula</h3>
+            <code>Crash Risk = Experience × Phone Use × Driving Style × Alertness × Impairment × Time of Day × Weather × Route Type × ADAS</code>
             <p>The average driver files a collision claim approximately once every <strong>17.9 years</strong>. Your expected time between crashes is calculated by dividing this baseline by your risk multiplier.</p>
 
-            <h3>Why these factors?</h3>
-            <p>These factors were selected because they:</p>
+            <h3>Fatality Risk Formula</h3>
+            <code>Fatality Risk = Crash Risk × Severity Risk</code>
+            <code>Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment</code>
+            <p>Severity factors don't affect whether you crash, but they dramatically affect your survival odds if you do. A safe driver in a small car without a seatbelt may have very different fatality risk than their crash risk alone suggests.</p>
+
+            <h3>Baseline Fatality Statistics</h3>
             <ul>
-              <li>Have strong research support with quantifiable risk multipliers</li>
-              <li>Are under the driver's direct control (behavioral, not demographic)</li>
-              <li>Are independent enough to avoid double-counting (correlated factors use reduced multipliers)</li>
-              <li>Are easy to self-assess honestly</li>
+              <li><strong>Annual fatality rate:</strong> ~1.26 deaths per 100 million VMT (2023)</li>
+              <li><strong>Average annual miles:</strong> ~13,500 VMT per driver</li>
+              <li><strong>Lifetime fatality odds:</strong> ~1 in 118 over a 50-year driving career</li>
+            </ul>
+
+            <h3>Why separate crash and fatality risk?</h3>
+            <p>Research shows that factors affecting crash frequency are different from factors affecting crash severity:</p>
+            <ul>
+              <li>A careful driver (low crash risk) in a minicar without a seatbelt has <em>high</em> fatality risk per crash</li>
+              <li>A riskier driver in a large SUV with full ADAS has <em>lower</em> fatality risk per crash, but more crashes</li>
+              <li>The combined model captures both dimensions of driving safety</li>
+            </ul>
+
+            <h3>Avoiding double-counting</h3>
+            <p>Some factors affect both crash frequency and severity. We've carefully separated them:</p>
+            <ul>
+              <li><strong>Route Type vs Crash Environment:</strong> Route type (crash risk) captures road design effects on crash frequency. Crash environment (severity) captures EMS response time and crash severity differences.</li>
+              <li><strong>Active vs Passive Safety:</strong> ADAS (crash risk) includes only crash <em>prevention</em> features (AEB, FCW). Vehicle Age (severity) captures <em>crashworthiness</em> (structure, airbags, ESC's rollover protection).</li>
+              <li><strong>ESC:</strong> Electronic Stability Control prevents some crashes AND reduces rollover fatality. We capture it primarily in severity (vehicle age) since its 75% rollover fatality reduction is its largest effect.</li>
             </ul>
 
             <h3>Limitations</h3>
             <ul>
               <li>This is an estimate based on population-level statistics, not a prediction of individual outcomes</li>
               <li>Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for</li>
+              <li>Vehicle crashworthiness varies significantly within size classes</li>
               <li>Self-assessment may not perfectly reflect actual behavior</li>
             </ul>
 
@@ -110,24 +206,39 @@
 
   <script src="calculator.js"></script>
   <script>
-    // Current selections (will be updated by form)
+    // Current selections (will be updated by forms)
     let currentSelections = getDefaultSelections();
+    let currentSeveritySelections = getDefaultSeveritySelections();
 
-    // Initialize the form
+    // Initialize both forms
     function initializeForm() {
-      const form = document.getElementById('risk-form');
-      form.innerHTML = '';
+      // Initialize crash risk form
+      const riskForm = document.getElementById('risk-form');
+      riskForm.innerHTML = '';
 
       for (const factorId of Object.keys(FACTORS)) {
         const factor = FACTORS[factorId];
-        const fieldset = createFactorFieldset(factor);
-        form.appendChild(fieldset);
+        const fieldset = createFactorFieldset(factor, 'crash');
+        riskForm.appendChild(fieldset);
+      }
+
+      // Initialize severity form
+      const severityForm = document.getElementById('severity-form');
+      severityForm.innerHTML = '';
+
+      for (const factorId of Object.keys(SEVERITY_FACTORS)) {
+        const factor = SEVERITY_FACTORS[factorId];
+        const fieldset = createFactorFieldset(factor, 'severity');
+        severityForm.appendChild(fieldset);
       }
 
       // Populate sources list
       const sourcesList = document.getElementById('sources-list');
       const uniqueSources = new Map();
       for (const factor of Object.values(FACTORS)) {
+        uniqueSources.set(factor.source, factor.sourceUrl);
+      }
+      for (const factor of Object.values(SEVERITY_FACTORS)) {
         uniqueSources.set(factor.source, factor.sourceUrl);
       }
       sourcesList.innerHTML = '';
@@ -141,7 +252,7 @@
     }
 
     // Create a fieldset for a single factor
-    function createFactorFieldset(factor) {
+    function createFactorFieldset(factor, formType) {
       const fieldset = document.createElement('fieldset');
       fieldset.className = 'factor';
 
@@ -166,6 +277,7 @@
         input.name = factor.id;
         input.value = index;
         input.checked = option.isDefault;
+        input.dataset.formType = formType;
         input.addEventListener('change', handleSelectionChange);
 
         const optionText = document.createElement('span');
@@ -209,68 +321,120 @@
     function handleSelectionChange(event) {
       const factorId = event.target.name;
       const optionIndex = parseInt(event.target.value, 10);
-      currentSelections[factorId] = optionIndex;
+      const formType = event.target.dataset.formType;
+
+      if (formType === 'crash') {
+        currentSelections[factorId] = optionIndex;
+      } else {
+        currentSeveritySelections[factorId] = optionIndex;
+      }
       updateResults();
     }
 
     // Update the results display
     function updateResults() {
-      const results = calculateRisk(currentSelections);
-      const riskLevel = getRiskLevel(results.totalMultiplier);
+      // Calculate crash risk
+      const crashResults = calculateRisk(currentSelections);
+      const crashRiskLevel = getRiskLevel(crashResults.totalMultiplier);
 
-      // Update main result
+      // Calculate severity risk
+      const severityResults = calculateSeverityRisk(currentSeveritySelections);
+
+      // Calculate combined fatality risk
+      const fatalityResults = calculateCombinedFatalityRisk(crashResults, severityResults);
+      const fatalityRiskLevel = getFatalityRiskLevel(fatalityResults.combinedMultiplier);
+
+      // Update crash risk results
       const multiplierEl = document.getElementById('multiplier');
-      multiplierEl.textContent = results.totalMultiplier + 'x';
-      multiplierEl.className = 'multiplier ' + riskLevel.level;
+      multiplierEl.textContent = crashResults.totalMultiplier + 'x';
+      multiplierEl.className = 'multiplier ' + crashRiskLevel.level;
 
-      // Update comparison text
-      document.getElementById('comparison').textContent = results.comparisonText;
+      document.getElementById('comparison').textContent = crashResults.comparisonText;
+      document.getElementById('years-between').textContent = crashResults.expectedYearsBetweenCrashes;
+      document.getElementById('risk-level').textContent = crashRiskLevel.label;
+      document.getElementById('risk-level').className = 'detail-value ' + crashRiskLevel.level;
+      document.getElementById('formula').textContent = crashResults.formula;
 
-      // Update detail cards
-      document.getElementById('years-between').textContent = results.expectedYearsBetweenCrashes;
-      document.getElementById('risk-level').textContent = riskLevel.label;
-      document.getElementById('risk-level').className = 'detail-value ' + riskLevel.level;
+      // Update crash breakdown table
+      const crashTbody = document.getElementById('breakdown-body');
+      crashTbody.innerHTML = '';
 
-      // Update formula
-      document.getElementById('formula').textContent = results.formula;
-
-      // Update breakdown table
-      const tbody = document.getElementById('breakdown-body');
-      tbody.innerHTML = '';
-
-      for (const item of results.breakdown) {
-        const row = document.createElement('tr');
-
-        const factorCell = document.createElement('td');
-        factorCell.textContent = item.factorName;
-        row.appendChild(factorCell);
-
-        const selectionCell = document.createElement('td');
-        selectionCell.textContent = item.selection;
-        row.appendChild(selectionCell);
-
-        const multiplierCell = document.createElement('td');
-        multiplierCell.textContent = item.multiplier + 'x';
-        multiplierCell.className = item.multiplier < 1 ? 'safer' : (item.multiplier > 1 ? 'riskier' : '');
-        row.appendChild(multiplierCell);
-
-        const sourceCell = document.createElement('td');
-        sourceCell.innerHTML = `<a href="${item.sourceUrl}" target="_blank" rel="noopener">${item.source}</a>`;
-        row.appendChild(sourceCell);
-
-        tbody.appendChild(row);
+      for (const item of crashResults.breakdown) {
+        const row = createBreakdownRow(item);
+        crashTbody.appendChild(row);
       }
 
-      // Add total row
-      const totalRow = document.createElement('tr');
-      totalRow.className = 'total-row';
-      totalRow.innerHTML = `
-        <td><strong>Total</strong></td>
+      // Add total row for crash risk
+      const crashTotalRow = document.createElement('tr');
+      crashTotalRow.className = 'total-row';
+      crashTotalRow.innerHTML = `
+        <td><strong>Total Crash Risk</strong></td>
         <td></td>
-        <td><strong>${results.totalMultiplier}x</strong></td>
+        <td><strong>${crashResults.totalMultiplier}x</strong></td>
         <td></td>
       `;
-      tbody.appendChild(totalRow);
+      crashTbody.appendChild(crashTotalRow);
+
+      // Update fatality risk results
+      const fatalityMultiplierEl = document.getElementById('fatality-multiplier');
+      fatalityMultiplierEl.textContent = fatalityResults.combinedMultiplier + 'x';
+      fatalityMultiplierEl.className = 'multiplier ' + fatalityRiskLevel.level;
+
+      document.getElementById('fatality-comparison').textContent = fatalityResults.comparisonText;
+      document.getElementById('severity-multiplier').textContent = severityResults.totalMultiplier + 'x';
+      document.getElementById('lifetime-odds').textContent = '1 in ' + fatalityResults.lifetimeOdds.toLocaleString();
+      document.getElementById('fatality-level').textContent = fatalityRiskLevel.label;
+      document.getElementById('fatality-level').className = 'detail-value ' + fatalityRiskLevel.level;
+      document.getElementById('fatality-formula').textContent = fatalityResults.formula;
+
+      // Update formula display
+      document.getElementById('crash-mult-display').textContent = crashResults.totalMultiplier + 'x';
+      document.getElementById('severity-mult-display').textContent = severityResults.totalMultiplier + 'x';
+      document.getElementById('combined-mult-display').textContent = fatalityResults.combinedMultiplier + 'x';
+
+      // Update severity breakdown table
+      const severityTbody = document.getElementById('severity-breakdown-body');
+      severityTbody.innerHTML = '';
+
+      for (const item of severityResults.breakdown) {
+        const row = createBreakdownRow(item);
+        severityTbody.appendChild(row);
+      }
+
+      // Add total row for severity
+      const severityTotalRow = document.createElement('tr');
+      severityTotalRow.className = 'total-row';
+      severityTotalRow.innerHTML = `
+        <td><strong>Total Severity Risk</strong></td>
+        <td></td>
+        <td><strong>${severityResults.totalMultiplier}x</strong></td>
+        <td></td>
+      `;
+      severityTbody.appendChild(severityTotalRow);
+    }
+
+    // Create a breakdown table row
+    function createBreakdownRow(item) {
+      const row = document.createElement('tr');
+
+      const factorCell = document.createElement('td');
+      factorCell.textContent = item.factorName;
+      row.appendChild(factorCell);
+
+      const selectionCell = document.createElement('td');
+      selectionCell.textContent = item.selection;
+      row.appendChild(selectionCell);
+
+      const multiplierCell = document.createElement('td');
+      multiplierCell.textContent = item.multiplier + 'x';
+      multiplierCell.className = item.multiplier < 1 ? 'safer' : (item.multiplier > 1 ? 'riskier' : '');
+      row.appendChild(multiplierCell);
+
+      const sourceCell = document.createElement('td');
+      sourceCell.innerHTML = `<a href="${item.sourceUrl}" target="_blank" rel="noopener">${item.source}</a>`;
+      row.appendChild(sourceCell);
+
+      return row;
     }
 
     // Initialize on page load

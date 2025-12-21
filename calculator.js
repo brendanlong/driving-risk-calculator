@@ -4,14 +4,21 @@
  * Calculates relative crash risk based on driving behaviors.
  * All multipliers are sourced from peer-reviewed research and industry data.
  *
- * Formula: Total Risk = Experience × Phone Use × Driving Style × Alertness
- *                     × Impairment × Time of Day × Weather × Route Type × ADAS
+ * Crash Risk Formula: Total Risk = Experience × Phone Use × Driving Style × Alertness
+ *                                × Impairment × Time of Day × Weather × Route Type × ADAS
+ *
+ * Fatality Risk Formula: Fatality Risk (given crash) = Vehicle Size × Seatbelt
  *
  * Baseline: Average driver has 1 crash every ~17.9 years
  * Source: NSC Injury Facts (average claim frequency)
+ *
+ * Baseline fatality rate: ~1.26 deaths per 100 million VMT (2023)
+ * Source: NHTSA Traffic Safety Facts
  */
 
 const BASELINE_YEARS_BETWEEN_CRASHES = 17.9;
+const BASELINE_FATALITY_RATE_PER_100M_VMT = 1.26;
+const AVERAGE_ANNUAL_VMT = 13500; // Average miles driven per year in US
 
 /**
  * Risk factors with documented sources.
@@ -276,13 +283,13 @@ const FACTORS = {
     description: "What type of roads do you typically drive on?",
     source: "NHTSA Rural/Urban Traffic Fatalities",
     sourceUrl: "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599",
-    methodology: "Rural non-Interstate roads have 2.01 deaths/100M VMT vs 1.15 for urban roads. Interstates eliminate cross-traffic and head-on collision geometry. 64% of rural fatalities involve roadway departure.",
+    methodology: "Rural non-Interstate roads have higher crash rates due to road design (undivided, no shoulders) and more roadway departures. Interstates eliminate cross-traffic and head-on collision geometry. Note: Multipliers reflect crash frequency; severity differences (EMS response time, speed) are partially captured in the fatality risk section.",
     options: [
       {
         label: "Mostly Interstate/divided highways",
-        value: 0.8,
+        value: 0.85,
         isDefault: false,
-        explanation: "Interstates are safest due to divided lanes, no cross-traffic, and consistent design."
+        explanation: "Interstates have lowest crash rates due to divided lanes, no cross-traffic, and consistent design."
       },
       {
         label: "Mostly urban/suburban streets",
@@ -292,50 +299,208 @@ const FACTORS = {
       },
       {
         label: "Mix of urban and rural roads",
-        value: 1.2,
+        value: 1.15,
         isDefault: false,
-        explanation: "Rural roads have higher fatality rates due to speed, road design, and EMS response time."
+        explanation: "Rural roads have higher crash rates due to road design and more roadway departure crashes."
       },
       {
         label: "Mostly rural/undivided highways",
-        value: 1.5,
+        value: 1.3,
         isDefault: false,
-        explanation: "Rural undivided roads have the highest fatality rate: head-on collisions and roadway departures are common."
+        explanation: "Rural undivided roads have higher crash rates: head-on collision geometry and roadway departures are common."
       }
     ]
   },
 
   adas: {
     id: "adas",
-    name: "Vehicle Safety Features (ADAS)",
-    description: "What advanced safety features does your vehicle have?",
-    source: "IIHS AEB Effectiveness Studies",
+    name: "Active Safety Features (Crash Prevention)",
+    description: "What crash-prevention technology does your vehicle have?",
+    source: "IIHS AEB Effectiveness Studies; MITRE AEB Study",
     sourceUrl: "https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue",
-    methodology: "Automatic Emergency Braking (AEB) reduces front-to-rear crashes by 50%+. Front-to-rear crashes are ~30% of all crashes, so net effect is ~15% overall reduction. Modern ADAS suites provide cumulative protection.",
+    methodology: "Automatic Emergency Braking (AEB) reduces front-to-rear crashes by 50%+. Front-to-rear crashes are ~30% of all crashes, so net effect is ~15% overall reduction. These are active systems that prevent crashes from occurring.",
     options: [
       {
-        label: "Modern vehicle with full ADAS suite (AEB, FCW, BSM, LDW)",
+        label: "Full ADAS suite (AEB, FCW, BSM, LDW, lane centering)",
         value: 0.75,
         isDefault: false,
-        explanation: "Full ADAS suite provides ~25% crash reduction through automatic intervention and warnings."
+        explanation: "Full ADAS suite provides ~25% crash reduction through automatic intervention and warnings across multiple crash types."
       },
       {
-        label: "Has Automatic Emergency Braking (AEB)",
+        label: "Has AEB and Forward Collision Warning",
         value: 0.85,
         isDefault: false,
-        explanation: "AEB alone reduces front-to-rear crashes by ~50%, providing ~15% overall protection."
+        explanation: "AEB reduces front-to-rear crashes by ~50%. FCW provides additional warning for driver intervention."
       },
       {
-        label: "Basic safety features only (ESC, airbags)",
+        label: "Basic warnings only (FCW or BSM, no automatic braking)",
+        value: 0.95,
+        isDefault: false,
+        explanation: "Warning systems help but are less effective than automatic intervention."
+      },
+      {
+        label: "No advanced crash prevention features",
         value: 1.0,
         isDefault: true,
-        explanation: "Baseline: Standard safety features required on all vehicles since 2012."
+        explanation: "Baseline: Vehicle relies on driver attention without active crash prevention technology."
+      }
+    ]
+  }
+};
+
+/**
+ * Severity/Fatality factors - affect crash outcome, not frequency.
+ * These factors determine the likelihood of death or serious injury given a crash occurs.
+ */
+const SEVERITY_FACTORS = {
+  vehicleSize: {
+    id: "vehicleSize",
+    name: "Vehicle Size/Type",
+    description: "What type and size of vehicle do you primarily drive?",
+    source: "IIHS Driver Death Rates by Vehicle Type",
+    sourceUrl: "https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars",
+    methodology: "Vehicle mass directly affects crash survivability. In collisions, occupants of lighter vehicles experience greater change in velocity (delta-V) and higher g-forces. Larger vehicles also have longer crumple zones to dissipate energy.",
+    options: [
+      {
+        label: "Large SUV or full-size truck",
+        value: 0.7,
+        isDefault: false,
+        explanation: "Large vehicles provide the best occupant protection due to mass and crumple zone length. Driver death rates are lowest in this category."
       },
       {
-        label: "Older vehicle (pre-2012, no ESC)",
-        value: 1.15,
+        label: "Midsize SUV or crossover",
+        value: 0.8,
         isDefault: false,
-        explanation: "Vehicles without Electronic Stability Control have higher rollover and loss-of-control crash rates."
+        explanation: "Midsize SUVs offer good protection with substantial mass and modern safety engineering."
+      },
+      {
+        label: "Midsize sedan or small SUV",
+        value: 1.0,
+        isDefault: true,
+        explanation: "Baseline: Represents typical vehicle providing average occupant protection."
+      },
+      {
+        label: "Compact car",
+        value: 1.3,
+        isDefault: false,
+        explanation: "Compact cars have less mass and shorter crumple zones, resulting in higher injury severity in crashes."
+      },
+      {
+        label: "Minicar or subcompact",
+        value: 1.8,
+        isDefault: false,
+        explanation: "Minicars have the highest driver death rates (e.g., 150-205 deaths per million registered vehicle years vs ~30 for large SUVs)."
+      },
+      {
+        label: "Motorcycle",
+        value: 4.0,
+        isDefault: false,
+        explanation: "Motorcyclists lack the protective shell of a vehicle. Per mile traveled, motorcyclists are ~29x more likely to die in a crash."
+      }
+    ]
+  },
+
+  seatbelt: {
+    id: "seatbelt",
+    name: "Seatbelt Usage",
+    description: "How consistently do you wear your seatbelt?",
+    source: "NHTSA Seatbelt Statistics",
+    sourceUrl: "https://www.nhtsa.gov/risky-driving/seat-belts",
+    methodology: "Seatbelts are the single most effective safety device. 44% of vehicle occupant fatalities in 2023 involved unbelted occupants, despite 91% national belt use. Seatbelts reduce fatality risk by ~45% in front seats.",
+    options: [
+      {
+        label: "Always wear seatbelt (100% of the time)",
+        value: 1.0,
+        isDefault: true,
+        explanation: "Baseline: Consistent seatbelt use provides maximum protection against ejection and collision with interior."
+      },
+      {
+        label: "Almost always (occasionally forget on short trips)",
+        value: 1.2,
+        isDefault: false,
+        explanation: "Even occasional non-use increases fatality risk. Many fatal crashes occur close to home."
+      },
+      {
+        label: "Sometimes (wear it about half the time)",
+        value: 1.5,
+        isDefault: false,
+        explanation: "Inconsistent use significantly increases overall fatality risk across all trips."
+      },
+      {
+        label: "Rarely or never wear seatbelt",
+        value: 2.3,
+        isDefault: false,
+        explanation: "Unbelted occupants are ~2.3x more likely to die in a crash. 44% of fatalities are unbelted despite being only 9% of vehicle occupants."
+      }
+    ]
+  },
+
+  vehicleAge: {
+    id: "vehicleAge",
+    name: "Vehicle Age & Crashworthiness",
+    description: "How old is your vehicle and what crash test ratings does it have?",
+    source: "IIHS Vehicle Safety Trends; NHTSA NCAP",
+    sourceUrl: "https://www.iihs.org/ratings",
+    methodology: "Newer vehicles have significantly better crash protection due to improved structural design, airbag coverage, and materials. ESC (mandatory since 2012) reduces fatal single-vehicle rollovers by up to 75% for SUVs. This factor captures passive safety (survivability), not active crash prevention.",
+    options: [
+      {
+        label: "Recent model (2020+) with top safety ratings",
+        value: 0.75,
+        isDefault: false,
+        explanation: "Modern vehicles have advanced structural designs, multiple airbags, and refined crumple zones that significantly improve survivability."
+      },
+      {
+        label: "2015-2019 with good safety ratings",
+        value: 0.9,
+        isDefault: false,
+        explanation: "Vehicles from this era have good crash protection with side airbags, ESC, and improved structural design."
+      },
+      {
+        label: "2012-2014 (has ESC)",
+        value: 1.0,
+        isDefault: true,
+        explanation: "Baseline: ESC became mandatory in 2012. These vehicles have modern passive safety basics."
+      },
+      {
+        label: "2005-2011 (may lack ESC, side airbags)",
+        value: 1.3,
+        isDefault: false,
+        explanation: "Older vehicles may lack ESC (which reduces rollover fatality by 75%) and comprehensive airbag coverage."
+      },
+      {
+        label: "Pre-2005 vehicle",
+        value: 1.6,
+        isDefault: false,
+        explanation: "Vehicles from this era have significantly less crash protection. Many lack side airbags and advanced crumple zone design."
+      }
+    ]
+  },
+
+  crashLocation: {
+    id: "crashLocation",
+    name: "Typical Crash Environment",
+    description: "If you were in a crash, where would it most likely occur?",
+    source: "NHTSA Rural/Urban Fatalities; DOT Rural Roadway Safety",
+    sourceUrl: "https://www.transportation.gov/rural/safety",
+    methodology: "Rural crashes are more severe due to higher speeds, longer EMS response times (often exceeding the 'Golden Hour'), and less forgiving roadsides. 64% of rural fatalities involve roadway departure into trees/poles vs 37% urban. This captures severity independent of crash frequency.",
+    options: [
+      {
+        label: "Urban/suburban area (quick EMS response)",
+        value: 0.85,
+        isDefault: false,
+        explanation: "Urban areas have faster EMS response times and proximity to trauma centers, improving survival odds."
+      },
+      {
+        label: "Mix of urban and rural",
+        value: 1.0,
+        isDefault: true,
+        explanation: "Baseline: Average mix of crash locations with typical EMS response times."
+      },
+      {
+        label: "Rural area (longer EMS response)",
+        value: 1.25,
+        isDefault: false,
+        explanation: "Rural crashes have longer EMS response, higher speeds, and more fixed-object collisions (trees, poles)."
       }
     ]
   }
@@ -434,22 +599,159 @@ function getRiskLevel(multiplier) {
   return { level: "very-high", label: "Very High Risk" };
 }
 
+/**
+ * Calculate fatality/severity risk based on selected options.
+ * This measures the likelihood of death or serious injury given a crash occurs.
+ *
+ * @param {Object} selections - Map of factorId to selected option index
+ * @returns {Object} Severity risk calculation results
+ */
+function calculateSeverityRisk(selections) {
+  let totalMultiplier = 1.0;
+  const breakdown = [];
+
+  for (const factorId of Object.keys(SEVERITY_FACTORS)) {
+    const factor = SEVERITY_FACTORS[factorId];
+    const selectedIndex = selections[factorId] ?? getDefaultSeverityIndex(factor);
+    const option = factor.options[selectedIndex];
+
+    totalMultiplier *= option.value;
+
+    breakdown.push({
+      factorId: factor.id,
+      factorName: factor.name,
+      selection: option.label,
+      multiplier: option.value,
+      explanation: option.explanation,
+      source: factor.source,
+      sourceUrl: factor.sourceUrl
+    });
+  }
+
+  const percentageChange = (totalMultiplier - 1) * 100;
+
+  return {
+    totalMultiplier: roundTo(totalMultiplier, 2),
+    percentageChange: roundTo(percentageChange, 0),
+    comparisonText: formatSeverityComparison(percentageChange),
+    breakdown,
+    formula: "Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment"
+  };
+}
+
+/**
+ * Calculate combined fatality risk taking both crash risk and severity into account.
+ *
+ * @param {Object} crashRiskResults - Results from calculateRisk()
+ * @param {Object} severityRiskResults - Results from calculateSeverityRisk()
+ * @returns {Object} Combined fatality risk metrics
+ */
+function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults) {
+  const combinedMultiplier = crashRiskResults.totalMultiplier * severityRiskResults.totalMultiplier;
+
+  // Calculate lifetime fatality probability
+  // Baseline: ~1.26 deaths per 100M VMT, average ~13,500 VMT/year
+  // Over 50-year driving career: 675,000 miles = 6.75 × 100M VMT units
+  // Baseline lifetime fatality probability: 1.26 × 6.75 / 1,000,000 ≈ 0.85%
+  const baselineLifetimeFatalityRate = 0.0085; // ~0.85% over 50-year driving career
+  const adjustedLifetimeFatalityRate = baselineLifetimeFatalityRate * combinedMultiplier;
+
+  // Calculate annual fatality probability
+  // Baseline: ~1.26 deaths per 100M VMT × 13,500 VMT/year = 0.017% per year
+  const baselineAnnualFatalityRate = 0.00017;
+  const adjustedAnnualFatalityRate = baselineAnnualFatalityRate * combinedMultiplier;
+
+  // Express as "1 in X" odds
+  const lifetimeOdds = Math.round(1 / adjustedLifetimeFatalityRate);
+  const annualOdds = Math.round(1 / adjustedAnnualFatalityRate);
+
+  const percentageChange = (combinedMultiplier - 1) * 100;
+
+  return {
+    combinedMultiplier: roundTo(combinedMultiplier, 2),
+    crashRiskMultiplier: crashRiskResults.totalMultiplier,
+    severityRiskMultiplier: severityRiskResults.totalMultiplier,
+    percentageChange: roundTo(percentageChange, 0),
+    comparisonText: formatSeverityComparison(percentageChange),
+    lifetimeFatalityRate: roundTo(adjustedLifetimeFatalityRate * 100, 2),
+    annualFatalityRate: roundTo(adjustedAnnualFatalityRate * 100, 4),
+    lifetimeOdds: lifetimeOdds,
+    annualOdds: annualOdds,
+    formula: "Combined Fatality Risk = Crash Risk × Severity Risk"
+  };
+}
+
+/**
+ * Get the index of the default option for a severity factor.
+ */
+function getDefaultSeverityIndex(factor) {
+  return factor.options.findIndex(opt => opt.isDefault);
+}
+
+/**
+ * Get default selections for severity factors.
+ */
+function getDefaultSeveritySelections() {
+  const selections = {};
+  for (const factorId of Object.keys(SEVERITY_FACTORS)) {
+    selections[factorId] = getDefaultSeverityIndex(SEVERITY_FACTORS[factorId]);
+  }
+  return selections;
+}
+
+/**
+ * Format comparison text for severity risk.
+ */
+function formatSeverityComparison(percentageChange) {
+  if (Math.abs(percentageChange) < 1) {
+    return "about average";
+  } else if (percentageChange < 0) {
+    return `${Math.abs(Math.round(percentageChange))}% lower fatality risk`;
+  } else {
+    return `${Math.round(percentageChange)}% higher fatality risk`;
+  }
+}
+
+/**
+ * Get fatality risk level classification based on multiplier.
+ */
+function getFatalityRiskLevel(multiplier) {
+  if (multiplier <= 0.5) return { level: "very-low", label: "Very Low Fatality Risk" };
+  if (multiplier <= 0.8) return { level: "low", label: "Low Fatality Risk" };
+  if (multiplier <= 1.2) return { level: "average", label: "Average Fatality Risk" };
+  if (multiplier <= 2.0) return { level: "elevated", label: "Elevated Fatality Risk" };
+  if (multiplier <= 4.0) return { level: "high", label: "High Fatality Risk" };
+  return { level: "very-high", label: "Very High Fatality Risk" };
+}
+
 // Export for use in browser
 if (typeof window !== "undefined") {
   window.FACTORS = FACTORS;
+  window.SEVERITY_FACTORS = SEVERITY_FACTORS;
   window.calculateRisk = calculateRisk;
+  window.calculateSeverityRisk = calculateSeverityRisk;
+  window.calculateCombinedFatalityRisk = calculateCombinedFatalityRisk;
   window.getDefaultSelections = getDefaultSelections;
+  window.getDefaultSeveritySelections = getDefaultSeveritySelections;
   window.getRiskLevel = getRiskLevel;
+  window.getFatalityRiskLevel = getFatalityRiskLevel;
   window.BASELINE_YEARS_BETWEEN_CRASHES = BASELINE_YEARS_BETWEEN_CRASHES;
+  window.BASELINE_FATALITY_RATE_PER_100M_VMT = BASELINE_FATALITY_RATE_PER_100M_VMT;
 }
 
 // Export for Node.js/testing
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     FACTORS,
+    SEVERITY_FACTORS,
     calculateRisk,
+    calculateSeverityRisk,
+    calculateCombinedFatalityRisk,
     getDefaultSelections,
+    getDefaultSeveritySelections,
     getRiskLevel,
-    BASELINE_YEARS_BETWEEN_CRASHES
+    getFatalityRiskLevel,
+    BASELINE_YEARS_BETWEEN_CRASHES,
+    BASELINE_FATALITY_RATE_PER_100M_VMT
   };
 }
