@@ -173,6 +173,60 @@ header h1 {
   text-decoration: underline;
 }
 
+/* Factor Details (collapsible explanation) */
+.factor-details {
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--border-color);
+  padding-top: 0.75rem;
+}
+
+.factor-details summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--accent-color);
+  font-weight: 500;
+  padding: 0.25rem 0;
+}
+
+.factor-details summary:hover {
+  text-decoration: underline;
+}
+
+.factor-details-content {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  background: var(--bg-color);
+  border-radius: 4px;
+}
+
+.factor-methodology {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+  color: var(--text-color);
+}
+
+.option-explanations {
+  font-size: 0.85rem;
+  padding-left: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.option-explanations li {
+  margin-bottom: 0.5rem;
+  line-height: 1.4;
+}
+
+.option-explanations li:last-child {
+  margin-bottom: 0;
+}
+
+.factor-details .factor-source {
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed var(--border-color);
+}
+
 /* Results Section */
 .results {
   background: var(--card-bg);

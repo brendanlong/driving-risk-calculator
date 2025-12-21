@@ -301,11 +301,39 @@
 
       fieldset.appendChild(optionsDiv);
 
-      // Add source citation
-      const sourceDiv = document.createElement('div');
-      sourceDiv.className = 'factor-source';
-      sourceDiv.innerHTML = `Source: <a href="${factor.sourceUrl}" target="_blank" rel="noopener">${factor.source}</a>`;
-      fieldset.appendChild(sourceDiv);
+      // Add collapsible explanation section
+      const details = document.createElement('details');
+      details.className = 'factor-details';
+
+      const summary = document.createElement('summary');
+      summary.textContent = 'Why this matters';
+      details.appendChild(summary);
+
+      const detailsContent = document.createElement('div');
+      detailsContent.className = 'factor-details-content';
+
+      const methodology = document.createElement('p');
+      methodology.className = 'factor-methodology';
+      methodology.textContent = factor.methodology;
+      detailsContent.appendChild(methodology);
+
+      // Add option explanations
+      const optionsList = document.createElement('ul');
+      optionsList.className = 'option-explanations';
+      factor.options.forEach(option => {
+        const li = document.createElement('li');
+        li.innerHTML = `<strong>${option.label}</strong> (${option.value}x): ${option.explanation}`;
+        optionsList.appendChild(li);
+      });
+      detailsContent.appendChild(optionsList);
+
+      const sourceLink = document.createElement('p');
+      sourceLink.className = 'factor-source';
+      sourceLink.innerHTML = `Source: <a href="${factor.sourceUrl}" target="_blank" rel="noopener">${factor.source}</a>`;
+      detailsContent.appendChild(sourceLink);
+
+      details.appendChild(detailsContent);
+      fieldset.appendChild(details);
 
       return fieldset;
     }
