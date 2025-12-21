@@ -10,149 +10,246 @@
     <div class="container">
         <header>
             <h1>Driving Risk Calculator</h1>
-            <p class="subtitle">Calculate your crash, injury, and fatality risk based on research-backed behavioral factors</p>
+            <p class="subtitle">Estimate your overall crash risk based on your driving behaviors and exposure patterns</p>
         </header>
 
         <div class="content-wrapper">
             <div class="calculator-section">
                 <form id="riskForm">
                     <div class="section">
-                        <h2>Attention & Distraction</h2>
+                        <h2>Driver Profile</h2>
+                        <p class="section-note">These factors apply to all of your driving</p>
+
+                        <div class="form-group">
+                            <label for="experience">Driving experience:</label>
+                            <select id="experience" name="experience">
+                                <option value="0">Novice (less than 2 years licensed)</option>
+                                <option value="1">Intermediate (2-5 years)</option>
+                                <option value="2" selected>Experienced (5+ years)</option>
+                            </select>
+                            <span class="risk-indicator">Novice drivers: ~1.8x crash rate due to skill gaps (CDC/IIHS)</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ageGroup">Age group:</label>
+                            <select id="ageGroup" name="ageGroup">
+                                <option value="0">Teen (16-19)</option>
+                                <option value="1" selected>Young/middle adult (20-65)</option>
+                                <option value="2">Senior (66-75)</option>
+                                <option value="3">Elderly (76+)</option>
+                            </select>
+                            <span class="risk-indicator">Age affects reaction time, vision, cognitive processing (separate from experience)</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="seatbelt">Seatbelt usage:</label>
+                            <select id="seatbelt" name="seatbelt">
+                                <option value="0" selected>Always wear seatbelt</option>
+                                <option value="1">Usually (occasional short trips without)</option>
+                                <option value="2">Sometimes forget</option>
+                                <option value="3">Rarely or never</option>
+                            </select>
+                            <span class="risk-indicator">Seatbelts reduce fatality risk by 45%; 44% of fatalities are unbelted</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Driving Behavior</h2>
+                        <p class="section-note">Your consistent habits while driving</p>
 
                         <div class="form-group">
                             <label for="phoneUse">Phone interaction while driving:</label>
                             <select id="phoneUse" name="phoneUse">
                                 <option value="0">Never - phone is away/silenced</option>
-                                <option value="1" selected>Rarely - hands-free only</option>
-                                <option value="2">Occasionally - brief glances</option>
-                                <option value="3">Frequently - texting, browsing</option>
+                                <option value="1" selected>Hands-free calls only</option>
+                                <option value="2">Occasional glances (navigation, music)</option>
+                                <option value="3">Frequent interaction (texting, browsing)</option>
                             </select>
-                            <span class="risk-indicator">Strongest single risk factor (240% increase when frequent)</span>
+                            <span class="risk-indicator">CMT: 58% of trips involve phone; frequent use = 1.8x crash risk</span>
                         </div>
 
                         <div class="form-group">
-                            <label for="defensiveDriving">Defensive driving practices:</label>
-                            <select id="defensiveDriving" name="defensiveDriving">
-                                <option value="3">Excellent - anticipate 10+ sec ahead, large following distance</option>
-                                <option value="2">Good - plan ahead, safe following distance</option>
-                                <option value="1" selected>Average - adequate spacing, some reactive braking</option>
-                                <option value="0">Poor - frequent hard braking, tailgating</option>
+                            <label for="drivingStyle">Driving style:</label>
+                            <select id="drivingStyle" name="drivingStyle">
+                                <option value="0">Defensive (3s+ gap, smooth braking, anticipates hazards)</option>
+                                <option value="1" selected>Normal (flow of traffic, occasional hard brake)</option>
+                                <option value="2">Aggressive (tailgating, frequent hard braking)</option>
+                                <option value="3">Very aggressive (chronic tailgating, harsh maneuvers)</option>
                             </select>
-                            <span class="risk-indicator">Good drivers: 65-75% lower risk than average</span>
+                            <span class="risk-indicator">Combines following distance + braking patterns (Octo Telematics, Tesla)</span>
                         </div>
-                    </div>
-
-                    <div class="section">
-                        <h2>Impairment & Fatigue</h2>
-
-                        <div class="form-group">
-                            <label for="alcohol">Alcohol consumption before driving:</label>
-                            <select id="alcohol" name="alcohol">
-                                <option value="0" selected>Never drive after drinking</option>
-                                <option value="1">Rarely (1 drink, several hours prior)</option>
-                                <option value="2">Occasionally within legal limit</option>
-                                <option value="3">Sometimes impaired</option>
-                            </select>
-                            <span class="risk-indicator">66% of midnight-3AM crashes involve alcohol</span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="fatigue">Driving when tired/drowsy:</label>
-                            <select id="fatigue" name="fatigue">
-                                <option value="0">Never - well-rested only</option>
-                                <option value="1" selected>Rarely - occasionally slightly tired</option>
-                                <option value="2">Sometimes - fight drowsiness</option>
-                                <option value="3">Frequently - very tired</option>
-                            </select>
-                            <span class="risk-indicator">Fatigue causes 7% of crashes</span>
-                        </div>
-                    </div>
-
-                    <div class="section">
-                        <h2>Time & Environmental Conditions</h2>
-
-                        <div class="form-group">
-                            <label for="timeOfDay">Primary driving times:</label>
-                            <select id="timeOfDay" name="timeOfDay">
-                                <option value="0">Daytime only (9AM-6PM)</option>
-                                <option value="1" selected>Include early evening (6PM-9PM)</option>
-                                <option value="2">Include late evening (9PM-midnight)</option>
-                                <option value="3">Frequently midnight-4AM</option>
-                            </select>
-                            <span class="risk-indicator">Night driving: 3x higher fatality rate per mile</span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="weather">Driving in adverse weather:</label>
-                            <select id="weather" name="weather">
-                                <option value="0">Avoid all bad weather (postpone trips)</option>
-                                <option value="1" selected>Light rain only</option>
-                                <option value="2">Drive in rain/snow when necessary</option>
-                                <option value="3">Drive regularly regardless of conditions</option>
-                            </select>
-                            <span class="risk-indicator">21% of crashes involve adverse weather</span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="roadType">Primary road types:</label>
-                            <select id="roadType" name="roadType">
-                                <option value="0">Mostly interstate highways</option>
-                                <option value="1" selected>Mix of highway and urban arterials</option>
-                                <option value="2">Urban streets and some rural</option>
-                                <option value="3">Frequently rural two-lane roads</option>
-                            </select>
-                            <span class="risk-indicator">Rural roads: 46% higher mortality risk</span>
-                        </div>
-                    </div>
-
-                    <div class="section">
-                        <h2>Speed & Aggression</h2>
 
                         <div class="form-group">
                             <label for="speed">Speed relative to traffic:</label>
                             <select id="speed" name="speed">
                                 <option value="0">At or below speed limit</option>
                                 <option value="1" selected>With flow of traffic (5-10 over)</option>
-                                <option value="2">Frequently exceed speed limit (10-15 over)</option>
-                                <option value="3">Significantly exceed limit (15+ over)</option>
+                                <option value="2">Frequently exceed (10-15 over)</option>
+                                <option value="3">Significantly exceed (15+ over)</option>
                             </select>
-                            <span class="risk-indicator">29% of fatalities involve speeding</span>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="following">Following distance:</label>
-                            <select id="following" name="following">
-                                <option value="0">3+ seconds (large buffer)</option>
-                                <option value="1" selected>2-3 seconds (adequate)</option>
-                                <option value="2">1-2 seconds (tight)</option>
-                                <option value="3">&lt;1 second (tailgating)</option>
-                            </select>
-                            <span class="risk-indicator">&lt;1 sec at 60mph: physical crash commitment</span>
+                            <span class="risk-indicator">29% of fatalities involve speeding; crash energy quadruples when speed doubles</span>
                         </div>
                     </div>
 
                     <div class="section">
-                        <h2>Vehicle & Maintenance</h2>
+                        <h2>Vehicle</h2>
+
+                        <div class="form-group">
+                            <label for="vehicleSize">Vehicle type/size:</label>
+                            <select id="vehicleSize" name="vehicleSize">
+                                <option value="0">Small car / Minicar</option>
+                                <option value="1" selected>Midsize sedan / Crossover / Small SUV</option>
+                                <option value="2">Large SUV / Full-size truck</option>
+                                <option value="3">Motorcycle</option>
+                            </select>
+                            <span class="risk-indicator">Larger vehicles offer better occupant protection in crashes (IIHS)</span>
+                        </div>
 
                         <div class="form-group">
                             <label for="maintenance">Vehicle maintenance:</label>
                             <select id="maintenance" name="maintenance">
-                                <option value="0">Excellent - regular inspections, all systems optimal</option>
-                                <option value="1" selected>Good - routine maintenance, occasional delays</option>
-                                <option value="2">Fair - address issues when they arise</option>
-                                <option value="3">Poor - deferred maintenance, known issues</option>
+                                <option value="0">Excellent (proactive maintenance, newer vehicle)</option>
+                                <option value="1" selected>Good (routine maintenance, address issues promptly)</option>
+                                <option value="2">Fair (maintenance when needed, some delays)</option>
+                                <option value="3">Poor (deferred maintenance, known issues)</option>
                             </select>
-                            <span class="risk-indicator">Tire/brake failures: 57% of vehicle-related crashes</span>
+                            <span class="risk-indicator">Tire/brake failures account for 57% of vehicle-related crashes</span>
                         </div>
 
                         <div class="form-group">
-                            <label for="safetyFeatures">Advanced safety features (AEB, ESC, etc.):</label>
+                            <label for="safetyFeatures">Safety features:</label>
                             <select id="safetyFeatures" name="safetyFeatures">
-                                <option value="2">Modern vehicle with full ADAS suite</option>
-                                <option value="1" selected>ESC and basic safety features</option>
-                                <option value="0">Older vehicle, minimal safety tech</option>
+                                <option value="0">Minimal (pre-2012 vehicle, no ESC)</option>
+                                <option value="1" selected>Standard (ESC, airbags, ABS)</option>
+                                <option value="2">Advanced (AEB, blind spot, lane keeping)</option>
                             </select>
-                            <span class="risk-indicator">AEB: 50% reduction in rear-end crashes</span>
+                            <span class="risk-indicator">AEB: 50% reduction in rear-end crashes; ESC: 75% rollover reduction</span>
+                        </div>
+                    </div>
+
+                    <div class="section exposure-section">
+                        <h2>Exposure Factors</h2>
+                        <p class="section-note">These factors combine <strong>per-trip risk</strong> with <strong>how often you're exposed</strong>.<br>
+                        Formula: effective risk = 1 + (per-trip risk - 1) × exposure frequency</p>
+
+                        <div class="exposure-group">
+                            <h3>Alcohol</h3>
+                            <p class="exposure-note">Per-trip risk: 0.08% BAC = 4x crash risk; 0.10%+ BAC = 8x</p>
+
+                            <div class="form-group">
+                                <label for="alcoholRisk">When you drive after drinking, how impaired are you?</label>
+                                <select id="alcoholRisk" name="alcoholRisk">
+                                    <option value="0" selected>N/A - I never drive after drinking</option>
+                                    <option value="1">Slightly (1-2 drinks, 0.02-0.05% BAC)</option>
+                                    <option value="2">At legal limit (0.08% BAC)</option>
+                                    <option value="3">Significantly impaired (0.10%+ BAC)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="alcoholExposure">How often do you drive after drinking?</label>
+                                <select id="alcoholExposure" name="alcoholExposure">
+                                    <option value="0" selected>Never (0% of trips)</option>
+                                    <option value="1">Rarely (~1% of trips, ~monthly)</option>
+                                    <option value="2">Occasionally (~5% of trips, ~weekly)</option>
+                                    <option value="3">Frequently (~15% of trips)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="exposure-group">
+                            <h3>Fatigue</h3>
+                            <p class="exposure-note">Per-trip risk: drowsy = 2x; severely fatigued (&lt;4hrs sleep) = 4x (equivalent to 0.10% BAC)</p>
+
+                            <div class="form-group">
+                                <label for="fatigueRisk">When you drive tired, how fatigued are you?</label>
+                                <select id="fatigueRisk" name="fatigueRisk">
+                                    <option value="0">N/A - I never drive tired</option>
+                                    <option value="1" selected>Mildly tired (5-6 hours sleep)</option>
+                                    <option value="2">Drowsy (fighting to stay awake)</option>
+                                    <option value="3">Severely fatigued (&lt;4 hours sleep)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="fatigueExposure">How often do you drive while tired?</label>
+                                <select id="fatigueExposure" name="fatigueExposure">
+                                    <option value="0">Never (0% of trips)</option>
+                                    <option value="1" selected>Occasionally (~10% of trips)</option>
+                                    <option value="2">Often (~30% of trips)</option>
+                                    <option value="3">Frequently (~50%+ of trips)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="exposure-group">
+                            <h3>Night Driving</h3>
+                            <p class="exposure-note">Per-trip risk: evening = 1.3x; late night (midnight-4AM) = 2.5x (visibility + drunk drivers)</p>
+
+                            <div class="form-group">
+                                <label for="nightDrivingRisk">What's the latest you typically drive?</label>
+                                <select id="nightDrivingRisk" name="nightDrivingRisk">
+                                    <option value="0">Daytime only (before 6PM)</option>
+                                    <option value="1" selected>Evening (6PM-9PM)</option>
+                                    <option value="2">Late evening (9PM-midnight)</option>
+                                    <option value="3">Late night (midnight-4AM)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="nightDrivingExposure">How often do you drive at those hours?</label>
+                                <select id="nightDrivingExposure" name="nightDrivingExposure">
+                                    <option value="0">Never (daytime only)</option>
+                                    <option value="1" selected>Occasionally (~15% of trips)</option>
+                                    <option value="2">Regularly (~30% of trips)</option>
+                                    <option value="3">Frequently (~50%+ of trips)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="exposure-group">
+                            <h3>Adverse Weather</h3>
+                            <p class="exposure-note">Per-trip risk: rain = 1.3x; snow/ice = 2.2x</p>
+
+                            <div class="form-group">
+                                <label for="weatherRisk">Worst weather conditions you drive in:</label>
+                                <select id="weatherRisk" name="weatherRisk">
+                                    <option value="0">Clear/dry only</option>
+                                    <option value="1" selected>Light rain</option>
+                                    <option value="2">Heavy rain / light snow</option>
+                                    <option value="3">Snow / ice / severe conditions</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="weatherExposure">How often do you drive in those conditions?</label>
+                                <select id="weatherExposure" name="weatherExposure">
+                                    <option value="0">Avoid entirely (postpone trips)</option>
+                                    <option value="1" selected>Rarely (~5% of trips)</option>
+                                    <option value="2">When necessary (~15% of trips)</option>
+                                    <option value="3">Regularly (~25% of trips)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="exposure-group">
+                            <h3>Road Type</h3>
+                            <p class="exposure-note">Per-trip risk: interstate = 0.85x (safest); rural two-lane = 1.5x (46% higher fatality rate)</p>
+
+                            <div class="form-group">
+                                <label for="roadTypeRisk">Riskiest road type you regularly use:</label>
+                                <select id="roadTypeRisk" name="roadTypeRisk">
+                                    <option value="0">Interstate / divided highway</option>
+                                    <option value="1" selected>Urban arterials</option>
+                                    <option value="2">Suburban streets</option>
+                                    <option value="3">Rural two-lane roads</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="roadTypeExposure">What % of your driving is on that road type?</label>
+                                <select id="roadTypeExposure" name="roadTypeExposure">
+                                    <option value="0">Occasionally (~20%)</option>
+                                    <option value="1" selected>Often (~40%)</option>
+                                    <option value="2">Mostly (~60%)</option>
+                                    <option value="3">Almost always (~80%)</option>
+                                </select>
+                            </div>
                         </div>
                     </div>
 
@@ -165,9 +262,9 @@
 
                 <div class="risk-summary">
                     <div class="risk-score" id="riskScore">
-                        <div class="score-value" id="scoreValue">1.0</div>
+                        <div class="score-value" id="scoreValue">1.0x</div>
                         <div class="score-label">Risk Multiplier</div>
-                        <div class="baseline-note">(1.0 = Average Driver)</div>
+                        <div class="baseline-note">(1.0x = Average Driver)</div>
                     </div>
 
                     <div class="risk-category" id="riskCategory">
@@ -195,17 +292,23 @@
                 </div>
 
                 <div class="research-notes">
-                    <h3>Key Research Findings</h3>
+                    <h3>Model Methodology (v4.0)</h3>
                     <ul>
-                        <li><strong>94% of crashes</strong> are caused by driver error - most risk is controllable</li>
-                        <li><strong>Phone distraction</strong> increases crash risk by 240% (2.4x)</li>
-                        <li><strong>Good drivers</strong> (90th percentile) have 65-75% lower risk than average</li>
-                        <li><strong>Elite drivers</strong> (top 1%) approach an 80-85% risk reduction</li>
-                        <li><strong>Waymo autonomous vehicles</strong> show 85% fewer injury crashes - proving most risk is avoidable</li>
-                        <li><strong>Midnight-3AM driving</strong> has 7.3x higher alcohol-impairment rates</li>
-                        <li><strong>Unavoidable risk floor</strong> estimated at 10-20% (other drivers, mechanical failures, etc.)</li>
+                        <li><strong>Two types of factors:</strong>
+                            <ul>
+                                <li><em>Constant factors</em> (experience, age, habits) apply 100% of the time</li>
+                                <li><em>Exposure factors</em> combine per-trip risk × frequency of exposure</li>
+                            </ul>
+                        </li>
+                        <li><strong>Exposure formula:</strong> effective_risk = 1 + (per_trip_risk - 1) × exposure_fraction
+                            <ul>
+                                <li>Example: 4x risk when drunk × 5% of trips = 1 + (4-1) × 0.05 = 1.15x overall</li>
+                            </ul>
+                        </li>
+                        <li><strong>Multiplicative model:</strong> All factors multiply together (compound risk)</li>
+                        <li><strong>Baseline = average:</strong> Default selections represent typical driver (1.0x)</li>
                     </ul>
-                    <p class="data-source">Based on research from NHTSA, IIHS, Octo Telematics, Tesla Safety Score, Cambridge Mobile Telematics, and Waymo safety data.</p>
+                    <p class="data-source">Data from NHTSA, IIHS, Octo Telematics, Tesla Safety Score, Cambridge Mobile Telematics, AAA Foundation.</p>
                 </div>
             </div>
         </div>

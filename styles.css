@@ -88,8 +88,56 @@ header h1 {
 .section h2 {
     font-size: 1.5rem;
     color: var(--primary-color);
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
     font-weight: 600;
+}
+
+.section-note {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+/* Exposure section styling */
+.exposure-section {
+    background: linear-gradient(135deg, #f0f9ff 0%, #fefce8 100%);
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-top: 1rem;
+}
+
+.exposure-group {
+    background: white;
+    padding: 1.25rem;
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.exposure-group:last-child {
+    margin-bottom: 0;
+}
+
+.exposure-group h3 {
+    font-size: 1.1rem;
+    color: var(--primary-dark);
+    margin-bottom: 0.5rem;
+}
+
+.exposure-note {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    font-style: italic;
+}
+
+.exposure-group .form-group {
+    margin-bottom: 1rem;
+}
+
+.exposure-group .form-group:last-child {
+    margin-bottom: 0;
 }
 
 /* Form groups */
@@ -343,6 +391,26 @@ header h1 {
     color: var(--text-secondary);
 }
 
+.exposure-breakdown {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.exposure-risk {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.exposure-formula {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
 /* Recommendations */
 .recommendations {
     background: white;
@@ -461,6 +529,21 @@ header h1 {
     color: var(--primary-color);
     font-weight: 700;
     font-size: 1.25rem;
+}
+
+.research-notes ul ul {
+    margin-top: 0.5rem;
+    margin-left: 1rem;
+}
+
+.research-notes ul ul li {
+    padding: 0.25rem 0;
+    font-size: 0.9rem;
+}
+
+.research-notes ul ul li::before {
+    content: "–";
+    font-size: 1rem;
 }
 
 .research-notes strong {
