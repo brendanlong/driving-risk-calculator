@@ -23,7 +23,7 @@
                             <label for="phoneUse">Phone interaction while driving:</label>
                             <select id="phoneUse" name="phoneUse">
                                 <option value="0">Never - phone is away/silenced</option>
-                                <option value="1">Rarely - hands-free only</option>
+                                <option value="1" selected>Rarely - hands-free only</option>
                                 <option value="2">Occasionally - brief glances</option>
                                 <option value="3">Frequently - texting, browsing</option>
                             </select>
@@ -35,7 +35,7 @@
                             <select id="defensiveDriving" name="defensiveDriving">
                                 <option value="3">Excellent - anticipate 10+ sec ahead, large following distance</option>
                                 <option value="2">Good - plan ahead, safe following distance</option>
-                                <option value="1">Average - adequate spacing, some reactive braking</option>
+                                <option value="1" selected>Average - adequate spacing, some reactive braking</option>
                                 <option value="0">Poor - frequent hard braking, tailgating</option>
                             </select>
                             <span class="risk-indicator">Good drivers: 65-75% lower risk than average</span>
@@ -48,7 +48,7 @@
                         <div class="form-group">
                             <label for="alcohol">Alcohol consumption before driving:</label>
                             <select id="alcohol" name="alcohol">
-                                <option value="0">Never drive after drinking</option>
+                                <option value="0" selected>Never drive after drinking</option>
                                 <option value="1">Rarely (1 drink, several hours prior)</option>
                                 <option value="2">Occasionally within legal limit</option>
                                 <option value="3">Sometimes impaired</option>
@@ -60,7 +60,7 @@
                             <label for="fatigue">Driving when tired/drowsy:</label>
                             <select id="fatigue" name="fatigue">
                                 <option value="0">Never - well-rested only</option>
-                                <option value="1">Rarely - occasionally slightly tired</option>
+                                <option value="1" selected>Rarely - occasionally slightly tired</option>
                                 <option value="2">Sometimes - fight drowsiness</option>
                                 <option value="3">Frequently - very tired</option>
                             </select>
@@ -75,7 +75,7 @@
                             <label for="timeOfDay">Primary driving times:</label>
                             <select id="timeOfDay" name="timeOfDay">
                                 <option value="0">Daytime only (9AM-6PM)</option>
-                                <option value="1">Include early evening (6PM-9PM)</option>
+                                <option value="1" selected>Include early evening (6PM-9PM)</option>
                                 <option value="2">Include late evening (9PM-midnight)</option>
                                 <option value="3">Frequently midnight-4AM</option>
                             </select>
@@ -86,7 +86,7 @@
                             <label for="weather">Driving in adverse weather:</label>
                             <select id="weather" name="weather">
                                 <option value="0">Avoid all bad weather (postpone trips)</option>
-                                <option value="1">Light rain only</option>
+                                <option value="1" selected>Light rain only</option>
                                 <option value="2">Drive in rain/snow when necessary</option>
                                 <option value="3">Drive regularly regardless of conditions</option>
                             </select>
@@ -97,7 +97,7 @@
                             <label for="roadType">Primary road types:</label>
                             <select id="roadType" name="roadType">
                                 <option value="0">Mostly interstate highways</option>
-                                <option value="1">Mix of highway and urban arterials</option>
+                                <option value="1" selected>Mix of highway and urban arterials</option>
                                 <option value="2">Urban streets and some rural</option>
                                 <option value="3">Frequently rural two-lane roads</option>
                             </select>
@@ -112,7 +112,7 @@
                             <label for="speed">Speed relative to traffic:</label>
                             <select id="speed" name="speed">
                                 <option value="0">At or below speed limit</option>
-                                <option value="1">With flow of traffic (5-10 over)</option>
+                                <option value="1" selected>With flow of traffic (5-10 over)</option>
                                 <option value="2">Frequently exceed speed limit (10-15 over)</option>
                                 <option value="3">Significantly exceed limit (15+ over)</option>
                             </select>
@@ -123,7 +123,7 @@
                             <label for="following">Following distance:</label>
                             <select id="following" name="following">
                                 <option value="0">3+ seconds (large buffer)</option>
-                                <option value="1">2-3 seconds (adequate)</option>
+                                <option value="1" selected>2-3 seconds (adequate)</option>
                                 <option value="2">1-2 seconds (tight)</option>
                                 <option value="3">&lt;1 second (tailgating)</option>
                             </select>
@@ -138,7 +138,7 @@
                             <label for="maintenance">Vehicle maintenance:</label>
                             <select id="maintenance" name="maintenance">
                                 <option value="0">Excellent - regular inspections, all systems optimal</option>
-                                <option value="1">Good - routine maintenance, occasional delays</option>
+                                <option value="1" selected>Good - routine maintenance, occasional delays</option>
                                 <option value="2">Fair - address issues when they arise</option>
                                 <option value="3">Poor - deferred maintenance, known issues</option>
                             </select>
@@ -149,7 +149,7 @@
                             <label for="safetyFeatures">Advanced safety features (AEB, ESC, etc.):</label>
                             <select id="safetyFeatures" name="safetyFeatures">
                                 <option value="2">Modern vehicle with full ADAS suite</option>
-                                <option value="1">ESC and basic safety features</option>
+                                <option value="1" selected>ESC and basic safety features</option>
                                 <option value="0">Older vehicle, minimal safety tech</option>
                             </select>
                             <span class="risk-indicator">AEB: 50% reduction in rear-end crashes</span>
