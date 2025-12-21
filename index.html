@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Driving Risk Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Driving Risk Calculator</h1>
+            <p class="subtitle">Calculate your crash, injury, and fatality risk based on research-backed behavioral factors</p>
+        </header>
+
+        <div class="content-wrapper">
+            <div class="calculator-section">
+                <form id="riskForm">
+                    <div class="section">
+                        <h2>Attention & Distraction</h2>
+
+                        <div class="form-group">
+                            <label for="phoneUse">Phone interaction while driving:</label>
+                            <select id="phoneUse" name="phoneUse">
+                                <option value="0">Never - phone is away/silenced</option>
+                                <option value="1">Rarely - hands-free only</option>
+                                <option value="2">Occasionally - brief glances</option>
+                                <option value="3">Frequently - texting, browsing</option>
+                            </select>
+                            <span class="risk-indicator">Strongest single risk factor (240% increase when frequent)</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="defensiveDriving">Defensive driving practices:</label>
+                            <select id="defensiveDriving" name="defensiveDriving">
+                                <option value="3">Excellent - anticipate 10+ sec ahead, large following distance</option>
+                                <option value="2">Good - plan ahead, safe following distance</option>
+                                <option value="1">Average - adequate spacing, some reactive braking</option>
+                                <option value="0">Poor - frequent hard braking, tailgating</option>
+                            </select>
+                            <span class="risk-indicator">Good drivers: 65-75% lower risk than average</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Impairment & Fatigue</h2>
+
+                        <div class="form-group">
+                            <label for="alcohol">Alcohol consumption before driving:</label>
+                            <select id="alcohol" name="alcohol">
+                                <option value="0">Never drive after drinking</option>
+                                <option value="1">Rarely (1 drink, several hours prior)</option>
+                                <option value="2">Occasionally within legal limit</option>
+                                <option value="3">Sometimes impaired</option>
+                            </select>
+                            <span class="risk-indicator">66% of midnight-3AM crashes involve alcohol</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="fatigue">Driving when tired/drowsy:</label>
+                            <select id="fatigue" name="fatigue">
+                                <option value="0">Never - well-rested only</option>
+                                <option value="1">Rarely - occasionally slightly tired</option>
+                                <option value="2">Sometimes - fight drowsiness</option>
+                                <option value="3">Frequently - very tired</option>
+                            </select>
+                            <span class="risk-indicator">Fatigue causes 7% of crashes</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Time & Environmental Conditions</h2>
+
+                        <div class="form-group">
+                            <label for="timeOfDay">Primary driving times:</label>
+                            <select id="timeOfDay" name="timeOfDay">
+                                <option value="0">Daytime only (9AM-6PM)</option>
+                                <option value="1">Include early evening (6PM-9PM)</option>
+                                <option value="2">Include late evening (9PM-midnight)</option>
+                                <option value="3">Frequently midnight-4AM</option>
+                            </select>
+                            <span class="risk-indicator">Night driving: 3x higher fatality rate per mile</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="weather">Driving in adverse weather:</label>
+                            <select id="weather" name="weather">
+                                <option value="0">Avoid all bad weather (postpone trips)</option>
+                                <option value="1">Light rain only</option>
+                                <option value="2">Drive in rain/snow when necessary</option>
+                                <option value="3">Drive regularly regardless of conditions</option>
+                            </select>
+                            <span class="risk-indicator">21% of crashes involve adverse weather</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="roadType">Primary road types:</label>
+                            <select id="roadType" name="roadType">
+                                <option value="0">Mostly interstate highways</option>
+                                <option value="1">Mix of highway and urban arterials</option>
+                                <option value="2">Urban streets and some rural</option>
+                                <option value="3">Frequently rural two-lane roads</option>
+                            </select>
+                            <span class="risk-indicator">Rural roads: 46% higher mortality risk</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Speed & Aggression</h2>
+
+                        <div class="form-group">
+                            <label for="speed">Speed relative to traffic:</label>
+                            <select id="speed" name="speed">
+                                <option value="0">At or below speed limit</option>
+                                <option value="1">With flow of traffic (5-10 over)</option>
+                                <option value="2">Frequently exceed speed limit (10-15 over)</option>
+                                <option value="3">Significantly exceed limit (15+ over)</option>
+                            </select>
+                            <span class="risk-indicator">29% of fatalities involve speeding</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="following">Following distance:</label>
+                            <select id="following" name="following">
+                                <option value="0">3+ seconds (large buffer)</option>
+                                <option value="1">2-3 seconds (adequate)</option>
+                                <option value="2">1-2 seconds (tight)</option>
+                                <option value="3">&lt;1 second (tailgating)</option>
+                            </select>
+                            <span class="risk-indicator">&lt;1 sec at 60mph: physical crash commitment</span>
+                        </div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Vehicle & Maintenance</h2>
+
+                        <div class="form-group">
+                            <label for="maintenance">Vehicle maintenance:</label>
+                            <select id="maintenance" name="maintenance">
+                                <option value="0">Excellent - regular inspections, all systems optimal</option>
+                                <option value="1">Good - routine maintenance, occasional delays</option>
+                                <option value="2">Fair - address issues when they arise</option>
+                                <option value="3">Poor - deferred maintenance, known issues</option>
+                            </select>
+                            <span class="risk-indicator">Tire/brake failures: 57% of vehicle-related crashes</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="safetyFeatures">Advanced safety features (AEB, ESC, etc.):</label>
+                            <select id="safetyFeatures" name="safetyFeatures">
+                                <option value="2">Modern vehicle with full ADAS suite</option>
+                                <option value="1">ESC and basic safety features</option>
+                                <option value="0">Older vehicle, minimal safety tech</option>
+                            </select>
+                            <span class="risk-indicator">AEB: 50% reduction in rear-end crashes</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="calculate-btn">Calculate My Risk</button>
+                </form>
+            </div>
+
+            <div class="results-section" id="results" style="display: none;">
+                <h2>Your Driving Risk Profile</h2>
+
+                <div class="risk-summary">
+                    <div class="risk-score" id="riskScore">
+                        <div class="score-value" id="scoreValue">1.0</div>
+                        <div class="score-label">Risk Multiplier</div>
+                        <div class="baseline-note">(1.0 = Average Driver)</div>
+                    </div>
+
+                    <div class="risk-category" id="riskCategory">
+                        <div class="category-badge">Average</div>
+                        <div class="category-description">You're at typical population risk levels</div>
+                    </div>
+                </div>
+
+                <div class="comparison">
+                    <h3>Compared to Average Driver</h3>
+                    <div class="comparison-bar">
+                        <div class="bar-fill" id="comparisonBar"></div>
+                        <div class="bar-label" id="comparisonText"></div>
+                    </div>
+                </div>
+
+                <div class="risk-breakdown">
+                    <h3>Risk Factor Breakdown</h3>
+                    <div id="factorList"></div>
+                </div>
+
+                <div class="recommendations">
+                    <h3>Highest Impact Improvements</h3>
+                    <div id="recommendationList"></div>
+                </div>
+
+                <div class="research-notes">
+                    <h3>Key Research Findings</h3>
+                    <ul>
+                        <li><strong>94% of crashes</strong> are caused by driver error - most risk is controllable</li>
+                        <li><strong>Phone distraction</strong> increases crash risk by 240% (2.4x)</li>
+                        <li><strong>Good drivers</strong> (90th percentile) have 65-75% lower risk than average</li>
+                        <li><strong>Elite drivers</strong> (top 1%) approach an 80-85% risk reduction</li>
+                        <li><strong>Waymo autonomous vehicles</strong> show 85% fewer injury crashes - proving most risk is avoidable</li>
+                        <li><strong>Midnight-3AM driving</strong> has 7.3x higher alcohol-impairment rates</li>
+                        <li><strong>Unavoidable risk floor</strong> estimated at 10-20% (other drivers, mechanical failures, etc.)</li>
+                    </ul>
+                    <p class="data-source">Based on research from NHTSA, IIHS, Octo Telematics, Tesla Safety Score, Cambridge Mobile Telematics, and Waymo safety data.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Risk calculations based on peer-reviewed research and telematics data. See <a href="docs/">documentation</a> for sources.</p>
+    </footer>
+
+    <script src="calculator.js"></script>
+</body>
+</html>
