@@ -30,9 +30,36 @@ body {
 }
 
 .container {
-  max-width: 800px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: 2rem 1rem;
+}
+
+/* Two-column layout for wide screens */
+@media (min-width: 1024px) {
+  main {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .calculator {
+    grid-column: 1;
+  }
+
+  .results {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+
+  .methodology {
+    grid-column: 1;
+  }
 }
 
 /* Header */
@@ -267,8 +294,11 @@ header h1 {
   background: #fffbeb;
 }
 
-.result-details-triple {
-  grid-template-columns: repeat(3, 1fr);
+.result-details-single {
+  grid-template-columns: 1fr;
+  max-width: 300px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* Fatality explanation */
@@ -532,10 +562,6 @@ footer {
     grid-template-columns: 1fr;
   }
 
-  .result-details-triple {
-    grid-template-columns: 1fr;
-  }
-
   .option-text {
     flex-direction: column;
     gap: 0.25rem;
@@ -561,5 +587,69 @@ footer {
 
   .result-block {
     padding: 0.75rem;
+  }
+}
+
+/* Floating Mobile Summary */
+.floating-summary {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.15);
+  padding: 0.75rem 1rem;
+  z-index: 1000;
+  transform: translateY(100%);
+  transition: transform 0.3s ease;
+}
+
+.floating-summary.visible {
+  transform: translateY(0);
+}
+
+.floating-summary-content {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  max-width: 600px;
+  margin: 0 auto;
+  gap: 1rem;
+}
+
+.floating-summary-item {
+  text-align: center;
+  flex: 1;
+}
+
+.floating-summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  display: block;
+}
+
+.floating-summary-label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.floating-summary-divider {
+  width: 1px;
+  height: 40px;
+  background: var(--border-color);
+}
+
+/* Show floating summary only on smaller screens */
+@media (max-width: 1023px) {
+  .floating-summary {
+    display: block;
+  }
+
+  /* Add padding to bottom of page so content isn't hidden behind floating summary */
+  body {
+    padding-bottom: 80px;
   }
 }

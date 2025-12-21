@@ -41,19 +41,12 @@
               <span class="multiplier" id="multiplier">1.0x</span>
               <span class="multiplier-label">relative crash risk</span>
             </div>
-            <div class="result-comparison" id="comparison">
-              about average
-            </div>
           </div>
 
-          <div class="result-details">
+          <div class="result-details result-details-single">
             <div class="detail-card">
               <span class="detail-value" id="years-between">17.9</span>
               <span class="detail-label">expected years between crashes</span>
-            </div>
-            <div class="detail-card">
-              <span class="detail-value" id="risk-level">Average Risk</span>
-              <span class="detail-label">risk category</span>
             </div>
           </div>
 
@@ -86,12 +79,9 @@
               <span class="multiplier" id="fatality-multiplier">1.0x</span>
               <span class="multiplier-label">relative fatality risk</span>
             </div>
-            <div class="result-comparison" id="fatality-comparison">
-              about average
-            </div>
           </div>
 
-          <div class="result-details result-details-triple">
+          <div class="result-details">
             <div class="detail-card">
               <span class="detail-value" id="severity-multiplier">1.0x</span>
               <span class="detail-label">severity multiplier (given crash)</span>
@@ -99,10 +89,6 @@
             <div class="detail-card">
               <span class="detail-value" id="lifetime-odds">1 in 118</span>
               <span class="detail-label">lifetime fatality odds</span>
-            </div>
-            <div class="detail-card">
-              <span class="detail-value" id="fatality-level">Average Risk</span>
-              <span class="detail-label">fatality risk category</span>
             </div>
           </div>
 
@@ -202,6 +188,21 @@
     <footer>
       <p>Risk multipliers derived from research by NHTSA, CDC, IIHS, FHWA, Cambridge Mobile Telematics, AAA Foundation, and Tesla Safety Score data.</p>
     </footer>
+  </div>
+
+  <!-- Floating summary for mobile -->
+  <div class="floating-summary" id="floating-summary">
+    <div class="floating-summary-content">
+      <div class="floating-summary-item">
+        <span class="floating-summary-value" id="floating-crash-risk">1.0x</span>
+        <span class="floating-summary-label">Crash Risk</span>
+      </div>
+      <div class="floating-summary-divider"></div>
+      <div class="floating-summary-item">
+        <span class="floating-summary-value" id="floating-fatality-risk">1.0x</span>
+        <span class="floating-summary-label">Fatality Risk</span>
+      </div>
+    </div>
   </div>
 
   <script src="calculator.js"></script>
@@ -377,10 +378,7 @@
       multiplierEl.textContent = crashResults.totalMultiplier + 'x';
       multiplierEl.className = 'multiplier ' + crashRiskLevel.level;
 
-      document.getElementById('comparison').textContent = crashResults.comparisonText;
       document.getElementById('years-between').textContent = crashResults.expectedYearsBetweenCrashes;
-      document.getElementById('risk-level').textContent = crashRiskLevel.label;
-      document.getElementById('risk-level').className = 'detail-value ' + crashRiskLevel.level;
       document.getElementById('formula').textContent = crashResults.formula;
 
       // Update crash breakdown table
@@ -408,11 +406,8 @@
       fatalityMultiplierEl.textContent = fatalityResults.combinedMultiplier + 'x';
       fatalityMultiplierEl.className = 'multiplier ' + fatalityRiskLevel.level;
 
-      document.getElementById('fatality-comparison').textContent = fatalityResults.comparisonText;
       document.getElementById('severity-multiplier').textContent = severityResults.totalMultiplier + 'x';
       document.getElementById('lifetime-odds').textContent = '1 in ' + fatalityResults.lifetimeOdds.toLocaleString();
-      document.getElementById('fatality-level').textContent = fatalityRiskLevel.label;
-      document.getElementById('fatality-level').className = 'detail-value ' + fatalityRiskLevel.level;
       document.getElementById('fatality-formula').textContent = fatalityResults.formula;
 
       // Update formula display
@@ -439,6 +434,18 @@
         <td></td>
       `;
       severityTbody.appendChild(severityTotalRow);
+
+      // Update floating summary
+      const floatingCrashRisk = document.getElementById('floating-crash-risk');
+      const floatingFatalityRisk = document.getElementById('floating-fatality-risk');
+      if (floatingCrashRisk) {
+        floatingCrashRisk.textContent = crashResults.totalMultiplier + 'x';
+        floatingCrashRisk.className = 'floating-summary-value ' + crashRiskLevel.level;
+      }
+      if (floatingFatalityRisk) {
+        floatingFatalityRisk.textContent = fatalityResults.combinedMultiplier + 'x';
+        floatingFatalityRisk.className = 'floating-summary-value ' + fatalityRiskLevel.level;
+      }
     }
 
     // Create a breakdown table row
@@ -467,6 +474,34 @@
 
     // Initialize on page load
     document.addEventListener('DOMContentLoaded', initializeForm);
+
+    // Set up floating summary visibility based on results section visibility
+    document.addEventListener('DOMContentLoaded', function() {
+      const resultsSection = document.getElementById('results');
+      const floatingSummary = document.getElementById('floating-summary');
+
+      if (!resultsSection || !floatingSummary) return;
+
+      // Use IntersectionObserver to detect when results section is visible
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            // Show floating summary when results section is NOT visible (or barely visible)
+            if (entry.intersectionRatio < 0.1) {
+              floatingSummary.classList.add('visible');
+            } else {
+              floatingSummary.classList.remove('visible');
+            }
+          });
+        },
+        {
+          // Trigger when less than 10% of results section is visible
+          threshold: [0, 0.1, 0.2]
+        }
+      );
+
+      observer.observe(resultsSection);
+    });
   </script>
 </body>
 </html>
