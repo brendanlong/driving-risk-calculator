@@ -13,22 +13,38 @@ python3 -m http.server 8000
 
 ## How It Works
 
-The calculator uses a multiplicative model where each behavioral factor contributes a risk multiplier:
+The calculator uses two separate multiplicative models:
 
+### Crash Risk (Frequency)
 ```
-Total Risk = Experience × Phone Use × Driving Style × Alertness
+Crash Risk = Experience × Phone Use × Driving Style × Alertness
            × Impairment × Time of Day × Weather × Route Type × ADAS
+```
+
+### Severity Risk (Fatality Given Crash)
+```
+Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment
+```
+
+### Combined Fatality Risk
+```
+Combined Fatality Risk = Crash Risk × Severity Risk
 ```
 
 All factors default to 1.0x (average behavior). Selecting safer behaviors reduces your multiplier below 1.0; riskier behaviors increase it above 1.0.
 
 ### Output Metrics
 
-- **Risk multiplier**: Your crash risk relative to average (e.g., 0.6x = 40% safer)
-- **Years between crashes**: Based on the average of ~17.9 years, adjusted by your multiplier
-- **Breakdown table**: Shows each factor's contribution with source citations
+- **Crash risk multiplier**: Your crash risk relative to average (e.g., 0.6x = 40% safer)
+- **Years between crashes**: Based on the average of ~17.9 years, adjusted by your crash risk multiplier
+- **Severity risk multiplier**: Your fatality risk given a crash occurs
+- **Combined fatality risk**: Overall fatality risk (crash frequency × severity)
+- **Lifetime fatality odds**: Expressed as "1 in X" over a 50-year driving career
+- **Breakdown tables**: Show each factor's contribution with source citations
 
-## Risk Factors
+## Crash Risk Factors
+
+These factors affect how likely you are to be involved in a crash.
 
 | Factor | Range | Source |
 |--------|-------|--------|
@@ -39,8 +55,19 @@ All factors default to 1.0x (average behavior). Selecting safer behaviors reduce
 | **Alcohol/Impairment** | 1.0x – 10.0x | NHTSA Drunk Driving Statistics |
 | **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
 | **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
-| **Route Type** | 0.8x – 1.5x | NHTSA Rural/Urban Fatalities |
-| **Vehicle Safety (ADAS)** | 0.75x – 1.15x | IIHS AEB Effectiveness |
+| **Route Type** | 0.85x – 1.3x | NHTSA Rural/Urban Fatalities |
+| **Active Safety (ADAS)** | 0.75x – 1.0x | IIHS AEB Effectiveness |
+
+## Severity/Fatality Risk Factors
+
+These factors affect how likely you are to be killed or seriously injured if a crash occurs.
+
+| Factor | Range | Source |
+|--------|-------|--------|
+| **Vehicle Size/Type** | 0.7x – 4.0x | IIHS Driver Death Rates |
+| **Seatbelt Usage** | 1.0x – 2.3x | NHTSA Seatbelt Statistics |
+| **Vehicle Age & Crashworthiness** | 0.75x – 1.6x | IIHS Vehicle Safety Trends |
+| **Crash Environment** | 0.85x – 1.25x | NHTSA Rural/Urban Fatalities |
 
 ### Why These Factors?
 
@@ -50,13 +77,20 @@ These factors were selected because they:
 - Are independent enough to avoid double-counting (e.g., speed/following/aggression are merged into "Driving Style")
 - Are easy to self-assess honestly
 
+### Why Separate Crash and Fatality Risk?
+
+Research shows that factors affecting crash frequency are different from factors affecting crash severity:
+- A careful driver (low crash risk) in a minicar without a seatbelt has *high* fatality risk per crash
+- A riskier driver in a large SUV with modern safety features has *lower* fatality risk per crash, but more crashes
+- The combined model captures both dimensions of driving safety
+
 ### Example Calculations
 
-| Profile | Result |
-|---------|--------|
-| Average driver (all defaults) | 1.0x (crash every ~18 years) |
-| Safe driver (defensive, no phone, well-rested, modern car) | ~0.25x (crash every ~70 years) |
-| Risky driver (aggressive, distracted, impaired, late night) | 100x+ (multiple crashes per year) |
+| Profile | Crash Risk | Severity Risk | Combined Fatality Risk |
+|---------|------------|---------------|------------------------|
+| Average driver (all defaults) | 1.0x (crash every ~18 years) | 1.0x | 1.0x (1 in 118 lifetime odds) |
+| Safe driver (defensive, no phone, well-rested, large SUV, always belted) | ~0.25x (crash every ~70 years) | ~0.5x | ~0.13x (1 in 900+ lifetime odds) |
+| Risky driver (aggressive, distracted, impaired, minicar, no seatbelt) | 100x+ (multiple crashes per year) | ~4x | 400x+ (extremely high risk) |
 
 ## Design Principles
 
@@ -67,6 +101,7 @@ These factors were selected because they:
 
 ## Sources
 
+### Crash Risk Factors
 - [CDC Teen Driver Risk Factors](https://www.cdc.gov/teen-drivers/risk-factors/)
 - [Cambridge Mobile Telematics Distracted Driving Report](https://www.cmtelematics.com/distracted-driving-report-2023/)
 - [Tesla Safety Score Methodology](https://www.tesla.com/support/insurance/safety-score)
@@ -77,18 +112,26 @@ These factors were selected because they:
 - [NHTSA Rural/Urban Traffic Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
 - [IIHS AEB Effectiveness](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
 
-See the `docs/` folder for detailed research reports on factor validation and methodology.
+### Severity/Fatality Factors
+- [IIHS Driver Death Rates by Vehicle Type](https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars)
+- [NHTSA Seatbelt Statistics](https://www.nhtsa.gov/risky-driving/seat-belts)
+- [IIHS Vehicle Safety Ratings](https://www.iihs.org/ratings)
+- [DOT Rural Roadway Safety](https://www.transportation.gov/rural/safety)
+
+See the `TODO.md` file for detailed research notes on factor validation and methodology.
 
 ## Limitations
 
 - This is an estimate based on population-level statistics, not a prediction of individual outcomes
 - Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for
+- Vehicle crashworthiness varies significantly within size classes
 - Self-assessment may not perfectly reflect actual driving behavior
 - The model assumes factors are mostly independent; reduced multipliers are used where correlation is known
 
 ## Future Improvements
 
 Potential additions for future versions:
-- Vehicle size/type (affects crash severity, not frequency)
-- Seatbelt usage (affects injury severity, not crash frequency)
-- Combined "injury risk" metric incorporating severity factors
+- Passenger age factors (children, elderly passengers have different injury patterns)
+- Motorcycle-specific risk factors (helmet use, visibility gear, riding experience)
+- Geographic/regional adjustments (state-level crash rate variations)
+- More granular vehicle safety ratings (specific IIHS/NCAP scores)

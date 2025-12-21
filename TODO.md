@@ -150,26 +150,29 @@ Prioritized by strength of research support and independence from existing facto
 
 ---
 
-## Fatality/Severity Risk Factors (Future)
+## Fatality/Severity Risk Factors
 
-These factors affect the outcome of a crash rather than crash frequency. Would require a separate calculation or combined "injury risk" metric.
+These factors affect the outcome of a crash rather than crash frequency. They are now implemented as a separate "Severity Risk" calculation that combines with Crash Risk to produce a combined fatality risk metric.
 
 ### Vehicle Size/Type
 
-**Range:** 0.7x – 2.0x (fatality given crash)
+**Range:** 0.7x – 4.0x (fatality given crash)
+**Status:** ✅ Implemented
 
 | Vehicle Type | Driver Death Rate (per M reg. years) | Relative Risk |
 |--------------|--------------------------------------|---------------|
-| Large SUV | ~10-20 | 0.7x |
+| Large SUV/truck | ~10-20 | 0.7x |
 | Midsize SUV | ~20-30 | 0.8x |
-| Midsize sedan | ~30-50 | 1.0x (baseline) |
+| Midsize sedan/small SUV | ~30-50 | 1.0x (baseline) |
 | Compact car | ~50-80 | 1.3x |
-| Minicar | 150-205 | 1.8x – 2.0x |
+| Minicar/subcompact | 150-205 | 1.8x |
+| Motorcycle | N/A | 4.0x |
 
 **Key research:**
 - Physics: kinetic energy = ½mv², larger vehicles have more momentum
 - In two-vehicle crashes, lighter vehicle occupants experience greater delta-V
 - Longer crumple zones in larger vehicles dissipate more energy
+- Motorcyclists are ~29x more likely to die per mile traveled
 
 **Sources:**
 - [IIHS Driver Death Rates](https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars)
@@ -178,13 +181,15 @@ These factors affect the outcome of a crash rather than crash frequency. Would r
 
 ### Seatbelt Usage
 
-**Range:** 1.0x – 2.5x (fatality given crash)
+**Range:** 1.0x – 2.3x (fatality given crash)
+**Status:** ✅ Implemented
 
 | Usage | Multiplier |
 |-------|------------|
 | Always worn | 1.0x |
-| Sometimes worn | 1.5x |
-| Rarely/never worn | 2.0x – 2.5x |
+| Almost always | 1.2x |
+| Sometimes worn (~50%) | 1.5x |
+| Rarely/never worn | 2.3x |
 
 **Key research:**
 - 44% of vehicle occupant fatalities in 2023 were unbelted
@@ -196,57 +201,105 @@ These factors affect the outcome of a crash rather than crash frequency. Would r
 
 ---
 
-### Electronic Stability Control (ESC)
+### Vehicle Age & Crashworthiness
 
-**Range:** 0.5x – 1.0x (for rollover fatality)
+**Range:** 0.75x – 1.6x (fatality given crash)
+**Status:** ✅ Implemented
 
-| Status | Multiplier |
-|--------|------------|
-| Has ESC | 0.5x for SUV rollover fatality |
-| No ESC | 1.0x |
+| Vehicle Age | Multiplier |
+|-------------|------------|
+| 2020+ with top safety ratings | 0.75x |
+| 2015-2019 with good ratings | 0.9x |
+| 2012-2014 (has ESC) | 1.0x (baseline) |
+| 2005-2011 (may lack ESC) | 1.3x |
+| Pre-2005 | 1.6x |
 
 **Key research:**
 - ESC reduces fatal single-vehicle rollover risk by up to 75% for SUVs
-- Mandatory on all US vehicles since 2012
-- Primarily affects loss-of-control crash severity
+- ESC mandatory on all US vehicles since 2012
+- Newer vehicles have improved structural design, airbag coverage, and materials
 
 **Sources:**
+- [IIHS Vehicle Safety Trends](https://www.iihs.org/ratings)
 - [IIHS ESC Benefits](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
 
 ---
 
-## Model Architecture Considerations
+### Crash Environment
 
-### Current Model
+**Range:** 0.85x – 1.25x (fatality given crash)
+**Status:** ✅ Implemented
+
+| Environment | Multiplier |
+|-------------|------------|
+| Urban/suburban (quick EMS) | 0.85x |
+| Mix of urban and rural | 1.0x (baseline) |
+| Rural (longer EMS response) | 1.25x |
+
+**Key research:**
+- Rural crashes are more severe due to higher speeds and longer EMS response times
+- 64% of rural fatalities involve roadway departure into trees/poles vs 37% urban
+- This captures severity effects independent of crash frequency (which is in Route Type)
+
+**Sources:**
+- [NHTSA Rural/Urban Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
+- [DOT Rural Roadway Safety](https://www.transportation.gov/rural/safety)
+
+---
+
+## Model Architecture
+
+### Crash Risk Model
 ```
 Crash Risk = Experience × Phone Use × Driving Style × Alertness
            × Impairment × Time of Day × Weather × Route Type × ADAS
 ```
 
-### Proposed Future Extension
+### Severity Risk Model (Fatality Given Crash)
 ```
-Fatality Risk (given crash) = Vehicle Size × Seatbelt × ESC
+Severity Risk = Vehicle Size × Seatbelt × Vehicle Age × Crash Environment
 ```
+
+### Combined Fatality Risk
+```
+Combined Fatality Risk = Crash Risk × Severity Risk
+```
+
+This two-stage model allows users to see both:
+- How likely they are to be in a crash (frequency)
+- How likely a crash is to be fatal (severity)
+- Their overall fatality risk (the product of both)
 
 ### Double-Counting Warnings
 
 These factor pairs have correlation and should not both use full multipliers:
 
-| Factor A | Factor B | Overlap |
-|----------|----------|---------|
-| Alertness/Fatigue | Time of Day | Night driving stats include fatigued drivers |
-| Alcohol | Time of Day | Night driving stats include drunk drivers |
-| Driving Style | Phone Use | Aggressive drivers are often distracted |
-| ADAS | Vehicle Age | Newer vehicles have more ADAS |
+| Factor A | Factor B | Overlap | Resolution |
+|----------|----------|---------|------------|
+| Alertness/Fatigue | Time of Day | Night driving stats include fatigued drivers | Time of Day uses reduced multipliers |
+| Alcohol | Time of Day | Night driving stats include drunk drivers | Time of Day uses reduced multipliers |
+| Driving Style | Phone Use | Aggressive drivers are often distracted | Accepted as separate behavioral choices |
+| ADAS (crash risk) | Vehicle Age (severity) | Newer vehicles have more ADAS | ADAS = crash prevention only; Vehicle Age = crashworthiness only |
+| Route Type (crash risk) | Crash Environment (severity) | Rural roads affect both frequency and severity | Route Type = road design; Crash Environment = EMS response/crash severity |
 
 ### Sources Summary
 
+**Crash Risk Factors:**
 - CDC Teen Driver Risk Factors
 - Cambridge Mobile Telematics Distracted Driving Reports
 - Tesla Safety Score Methodology
 - AAA Foundation for Traffic Safety (Sleep, Weather)
 - NHTSA FARS Data
-- NHTSA National Motor Vehicle Crash Causation Survey
-- IIHS Driver Death Rates and ADAS Studies
+- NHTSA Time of Day and Alcohol Studies
+- NHTSA Rural/Urban Traffic Fatalities
+- IIHS AEB Effectiveness Studies
 - FHWA Weather and Road Safety Data
 - Octo Telematics Risk Analysis
+
+**Severity/Fatality Factors:**
+- IIHS Driver Death Rates by Vehicle Type
+- NHTSA Seatbelt Statistics
+- IIHS Vehicle Safety Trends and Ratings
+- IIHS ESC Benefits Studies
+- DOT Rural Roadway Safety
+- NHTSA NCAP Crash Test Data
