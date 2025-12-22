@@ -18,7 +18,10 @@
 
 const BASELINE_YEARS_BETWEEN_CRASHES = 17.9;
 const BASELINE_FATALITY_RATE_PER_100M_VMT = 1.26;
-const AVERAGE_ANNUAL_VMT = 13500; // Average miles driven per year in US
+// Average miles per driver per year in US
+// Source: FHWA "Average Annual Miles per Driver by Age Group"
+// https://www.fhwa.dot.gov/ohim/onh00/bar8.htm
+const AVERAGE_ANNUAL_VMT = 13500;
 
 /**
  * Risk factors with documented sources.
@@ -463,9 +466,10 @@ const UNIFIED_FACTORS = {
  *
  * @param {Object} selections - Map of factorId to selected option index
  * @param {Object} unifiedSelections - Map of unified factorId to selected option index
+ * @param {number} annualMiles - Annual miles driven (defaults to average)
  * @returns {Object} Risk calculation results
  */
-function calculateRisk(selections, unifiedSelections = {}) {
+function calculateRisk(selections, unifiedSelections = {}, annualMiles = AVERAGE_ANNUAL_VMT) {
   let totalMultiplier = 1.0;
   const breakdown = [];
 
@@ -544,7 +548,9 @@ function calculateRisk(selections, unifiedSelections = {}) {
 
   // Calculate derived metrics
   const percentageChange = (totalMultiplier - 1) * 100;
-  const expectedYearsBetweenCrashes = BASELINE_YEARS_BETWEEN_CRASHES / totalMultiplier;
+  // Adjust for miles driven: more miles = more exposure = fewer years between crashes
+  const milesMultiplier = annualMiles / AVERAGE_ANNUAL_VMT;
+  const expectedYearsBetweenCrashes = BASELINE_YEARS_BETWEEN_CRASHES / (totalMultiplier * milesMultiplier);
 
   return {
     totalMultiplier: roundTo(totalMultiplier, 2),
@@ -675,26 +681,25 @@ function calculateSeverityRisk(selections, unifiedSelections = {}) {
  *
  * @param {Object} crashRiskResults - Results from calculateRisk()
  * @param {Object} severityRiskResults - Results from calculateSeverityRisk()
+ * @param {number} annualMiles - Annual miles driven (defaults to average)
  * @returns {Object} Combined fatality risk metrics
  */
-function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults) {
+function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults, annualMiles = AVERAGE_ANNUAL_VMT) {
   const combinedMultiplier = crashRiskResults.totalMultiplier * severityRiskResults.totalMultiplier;
 
-  // Calculate lifetime fatality probability
-  // Baseline: ~1.26 deaths per 100M VMT, average ~13,500 VMT/year
-  // Over 50-year driving career: 675,000 miles = 6.75 × 100M VMT units
-  // Baseline lifetime fatality probability: 1.26 × 6.75 / 1,000,000 ≈ 0.85%
-  const baselineLifetimeFatalityRate = 0.0085; // ~0.85% over 50-year driving career
-  const adjustedLifetimeFatalityRate = baselineLifetimeFatalityRate * combinedMultiplier;
+  // Calculate lifetime fatality probability based on actual miles driven
+  // Baseline: ~1.26 deaths per 100M VMT
+  // Over 50-year driving career at user's annual miles
+  const lifetimeMiles = annualMiles * 50;
+  const lifetimeFatalityRate = (BASELINE_FATALITY_RATE_PER_100M_VMT * lifetimeMiles / 100000000) * combinedMultiplier;
 
-  // Calculate annual fatality probability
-  // Baseline: ~1.26 deaths per 100M VMT × 13,500 VMT/year = 0.017% per year
-  const baselineAnnualFatalityRate = 0.00017;
-  const adjustedAnnualFatalityRate = baselineAnnualFatalityRate * combinedMultiplier;
+  // Calculate annual fatality probability based on actual miles driven
+  // Baseline: ~1.26 deaths per 100M VMT × user's annual VMT
+  const annualFatalityRate = (BASELINE_FATALITY_RATE_PER_100M_VMT * annualMiles / 100000000) * combinedMultiplier;
 
   // Express as "1 in X" odds
-  const lifetimeOdds = Math.round(1 / adjustedLifetimeFatalityRate);
-  const annualOdds = Math.round(1 / adjustedAnnualFatalityRate);
+  const lifetimeOdds = Math.round(1 / lifetimeFatalityRate);
+  const annualOdds = Math.round(1 / annualFatalityRate);
 
   const percentageChange = (combinedMultiplier - 1) * 100;
 
@@ -704,8 +709,8 @@ function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults) {
     severityRiskMultiplier: severityRiskResults.totalMultiplier,
     percentageChange: roundTo(percentageChange, 0),
     comparisonText: formatSeverityComparison(percentageChange),
-    lifetimeFatalityRate: roundTo(adjustedLifetimeFatalityRate * 100, 2),
-    annualFatalityRate: roundTo(adjustedAnnualFatalityRate * 100, 4),
+    lifetimeFatalityRate: roundTo(lifetimeFatalityRate * 100, 2),
+    annualFatalityRate: roundTo(annualFatalityRate * 100, 4),
     lifetimeOdds: lifetimeOdds,
     annualOdds: annualOdds,
     formula: "Combined Fatality Risk = Crash Risk × Severity Risk"
@@ -848,6 +853,7 @@ if (typeof window !== "undefined") {
   window.getEffectiveMultiplier = getEffectiveMultiplier;
   window.BASELINE_YEARS_BETWEEN_CRASHES = BASELINE_YEARS_BETWEEN_CRASHES;
   window.BASELINE_FATALITY_RATE_PER_100M_VMT = BASELINE_FATALITY_RATE_PER_100M_VMT;
+  window.AVERAGE_ANNUAL_VMT = AVERAGE_ANNUAL_VMT;
 }
 
 // Export for Node.js/testing
@@ -867,6 +873,7 @@ if (typeof module !== "undefined" && module.exports) {
     getFatalityRiskLevel,
     getEffectiveMultiplier,
     BASELINE_YEARS_BETWEEN_CRASHES,
-    BASELINE_FATALITY_RATE_PER_100M_VMT
+    BASELINE_FATALITY_RATE_PER_100M_VMT,
+    AVERAGE_ANNUAL_VMT
   };
 }

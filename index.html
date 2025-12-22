@@ -21,6 +21,22 @@
         <form id="unified-form">
           <!-- Unified factors will be dynamically inserted here -->
         </form>
+
+        <fieldset class="factor miles-input-section">
+          <legend>Annual Miles Driven</legend>
+          <p class="factor-description">How many miles do you drive per year?</p>
+          <div class="miles-input-wrapper">
+            <input type="number" id="annual-miles" min="0" max="200000" step="500" value="13500">
+            <span class="miles-label">miles/year</span>
+          </div>
+          <details class="factor-details">
+            <summary>Why this matters</summary>
+            <div class="factor-details-content">
+              <p class="factor-methodology">More miles driven means more exposure to risk. Someone who drives 20,000 miles per year has roughly twice the crash exposure of someone who drives 10,000 miles, even if their per-mile risk is identical. This affects your absolute risk (years between crashes, lifetime odds) but not your relative risk multiplier.</p>
+              <p class="factor-source">Source: <a href="https://www.fhwa.dot.gov/ohim/onh00/bar8.htm" target="_blank" rel="noopener">FHWA Average Annual Miles per Driver by Age Group</a> (US average: ~13,500 miles/year)</p>
+            </div>
+          </details>
+        </fieldset>
       </section>
 
       <section class="calculator">
@@ -171,8 +187,8 @@
             <h3>Baseline Fatality Statistics</h3>
             <ul>
               <li><strong>Annual fatality rate:</strong> ~1.26 deaths per 100 million VMT (2023)</li>
-              <li><strong>Average annual miles:</strong> ~13,500 VMT per driver</li>
-              <li><strong>Lifetime fatality odds:</strong> ~1 in 118 over a 50-year driving career</li>
+              <li><strong>Average annual miles:</strong> ~13,500 miles per driver (<a href="https://www.fhwa.dot.gov/ohim/onh00/bar8.htm" target="_blank" rel="noopener">FHWA</a>)</li>
+              <li><strong>Lifetime fatality odds:</strong> Calculated based on your annual miles over a 50-year driving career</li>
             </ul>
 
             <h3>Why separate crash and fatality risk?</h3>
@@ -228,6 +244,7 @@
     let currentSelections = getDefaultSelections();
     let currentSeveritySelections = getDefaultSeveritySelections();
     let currentUnifiedSelections = getDefaultUnifiedSelections();
+    let currentAnnualMiles = AVERAGE_ANNUAL_VMT;
 
     // Initialize all forms
     function initializeForm() {
@@ -260,6 +277,10 @@
         const fieldset = createFactorFieldset(factor, 'severity');
         severityForm.appendChild(fieldset);
       }
+
+      // Set up annual miles input
+      const annualMilesInput = document.getElementById('annual-miles');
+      annualMilesInput.addEventListener('input', handleAnnualMilesChange);
 
       // Populate sources list
       const sourcesList = document.getElementById('sources-list');
@@ -529,17 +550,26 @@
       updateResults();
     }
 
+    // Handle annual miles input changes
+    function handleAnnualMilesChange(event) {
+      const value = parseInt(event.target.value, 10);
+      if (!isNaN(value) && value >= 0) {
+        currentAnnualMiles = value;
+        updateResults();
+      }
+    }
+
     // Update the results display
     function updateResults() {
-      // Calculate crash risk (includes unified factors)
-      const crashResults = calculateRisk(currentSelections, currentUnifiedSelections);
+      // Calculate crash risk (includes unified factors and annual miles)
+      const crashResults = calculateRisk(currentSelections, currentUnifiedSelections, currentAnnualMiles);
       const crashRiskLevel = getRiskLevel(crashResults.totalMultiplier);
 
       // Calculate severity risk (includes unified factors)
       const severityResults = calculateSeverityRisk(currentSeveritySelections, currentUnifiedSelections);
 
-      // Calculate combined fatality risk
-      const fatalityResults = calculateCombinedFatalityRisk(crashResults, severityResults);
+      // Calculate combined fatality risk (includes annual miles)
+      const fatalityResults = calculateCombinedFatalityRisk(crashResults, severityResults, currentAnnualMiles);
       const fatalityRiskLevel = getFatalityRiskLevel(fatalityResults.combinedMultiplier);
 
       // Update crash risk results
