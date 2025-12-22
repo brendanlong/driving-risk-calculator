@@ -426,38 +426,45 @@ const UNIFIED_FACTORS = {
   drivingEnvironment: {
     id: "drivingEnvironment",
     name: "Driving Environment",
-    description: "What type of roads and areas do you typically drive in?",
-    source: "NHTSA Rural/Urban Traffic Fatalities; DOT Rural Roadway Safety",
+    description: "What type of roads do you primarily drive on?",
+    source: "NHTSA Traffic Safety Facts 2022; Caltrans SWITRS 2022; TxDOT Crash Statistics",
     sourceUrl: "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599",
-    methodology: "Road type affects crash frequency (road design, cross-traffic) while location affects crash severity (EMS response time, speed, roadside hazards). Rural roads have both higher crash rates AND more severe outcomes.",
+    methodology: "Recalibrated using 2022 functional classification data. Crash Risk represents frequency (crashes per mile), while Fatality Risk represents severity (deaths per crash). Interstates have the lowest crash frequency due to access control eliminating cross-traffic. Rural undivided roads have the highest severity due to head-on collision risk, high speeds, fixed objects, and long EMS response times.",
     options: [
       {
-        label: "Mostly Interstate/divided highways in urban areas",
-        crashRiskMultiplier: 0.85,
-        fatalityRiskMultiplier: 0.85,
+        label: "Mostly highways/freeways (limited-access roads)",
+        crashRiskMultiplier: 0.65,
+        fatalityRiskMultiplier: 0.90,
         isDefault: false,
-        explanation: "Interstates have lowest crash rates (no cross-traffic, divided lanes) and urban areas have quick EMS response."
+        explanation: "Limited-access highways have the lowest crash rates (~60% of arterial baseline) due to access control eliminating intersections and cross-traffic. High speeds slightly elevate severity, but median barriers and same-direction traffic keep fatality risk below baseline."
       },
       {
-        label: "Mostly urban/suburban streets",
+        label: "Mixed urban/suburban streets (arterials, local roads)",
         crashRiskMultiplier: 1.0,
         fatalityRiskMultiplier: 1.0,
         isDefault: true,
-        explanation: "Baseline: Represents typical urban/suburban driving patterns with average crash frequency and EMS response times."
+        explanation: "Baseline: Represents typical daily driving on arterials, collectors, and local streets with moderate speeds (35-45 mph), frequent intersections, and at-grade cross-traffic. This is the most common driving environment for American drivers."
       },
       {
-        label: "Mix of urban and rural roads",
-        crashRiskMultiplier: 1.15,
+        label: "Dense urban core (frequent congestion and stop-and-go)",
+        crashRiskMultiplier: 1.4,
         fatalityRiskMultiplier: 1.0,
         isDefault: false,
-        explanation: "Rural roads have higher crash rates due to road design. Mixed environment has average severity."
+        explanation: "Dense urban areas have high crash frequency due to congestion, complex conflicts, frequent lane changes, and pedestrian/cyclist interactions. However, lower speeds (15-35 mph) keep severity close to baseline."
       },
       {
-        label: "Mostly rural/undivided highways",
-        crashRiskMultiplier: 1.3,
-        fatalityRiskMultiplier: 1.25,
+        label: "Regular mix including rural undivided roads",
+        crashRiskMultiplier: 0.90,
+        fatalityRiskMultiplier: 1.8,
         isDefault: false,
-        explanation: "Rural roads have higher crash rates AND longer EMS response times, higher speeds, and more fixed-object collisions."
+        explanation: "Regular rural driving (30-50% of miles) reduces overall crash frequency due to lower traffic density, but significantly increases severity risk from higher speeds (55+ mph), head-on collision potential, fixed roadside objects, and long EMS response times."
+      },
+      {
+        label: "Mostly rural undivided highways (70%+ rural)",
+        crashRiskMultiplier: 0.80,
+        fatalityRiskMultiplier: 2.5,
+        isDefault: false,
+        explanation: "Rural undivided roads have low crash frequency due to low traffic density but extremely high severity. Fatality risk is ~2.5-3x baseline due to: undivided bi-directional traffic (head-on risk), high speeds (55-70 mph), roadside hazards (trees, poles, ditches), and EMS response times often exceeding the 'Golden Hour' for trauma care."
       }
     ]
   },
