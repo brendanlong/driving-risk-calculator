@@ -339,7 +339,7 @@ const SEVERITY_FACTORS = {
     description: "What type and size of vehicle do you primarily drive?",
     source: "IIHS Driver Death Rates by Vehicle Type",
     sourceUrl: "https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars",
-    disclaimer: "While larger vehicles provide better protection for their occupants, they pose significantly greater risk to pedestrians, cyclists, and occupants of smaller vehicles in collisions. If you choose a larger vehicle for safety, this makes careful, defensive driving practices even more critical—not just for your own safety, but for the safety of others around you.",
+    disclaimer: "Larger vehicles pose significantly greater risk to pedestrians, cyclists, and occupants of smaller vehicles in collisions. If you choose a larger vehicle for your own safety, please take safe driving practices seriously to avoid being a bigger risk to everyone else.",
     methodology: "Vehicle mass directly affects crash survivability. In collisions, occupants of lighter vehicles experience greater change in velocity (delta-V) and higher g-forces. Larger vehicles also have longer crumple zones to dissipate energy.",
     options: [
       {
