@@ -183,6 +183,12 @@ header h1 {
   white-space: nowrap;
 }
 
+.option-multiplier.has-interaction {
+  color: var(--accent-color);
+  font-weight: 500;
+  cursor: help;
+}
+
 .factor-source {
   font-size: 0.8rem;
   color: var(--text-muted);

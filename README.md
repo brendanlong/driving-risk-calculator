@@ -64,10 +64,10 @@ These factors affect how likely you are to be involved in a crash.
 | Factor | Range | Source |
 |--------|-------|--------|
 | **Driving Experience** | 0.7x – 3.0x | CDC Teen Driver Risk Factors |
-| **Phone Use** | 0.75x – 2.4x | Cambridge Mobile Telematics |
-| **Driving Style** | 0.6x – 2.5x | Octo Telematics, Tesla Safety Score |
-| **Alertness/Fatigue** | 0.85x – 2.0x | AAA Foundation for Traffic Safety |
-| **Alcohol/Impairment** | 1.0x – 10.0x | NHTSA Drunk Driving Statistics |
+| **Phone Use** | 0.75x – 2.4x | VTTI Naturalistic Driving Studies |
+| **Driving Style** | 0.6x – 3.0x | Elvik Power Model, Kloeden et al. |
+| **Alertness/Fatigue** | 0.85x – 2.5x | AAA Foundation for Traffic Safety |
+| **Alcohol/Impairment** | 1.0x – 7.0x | NHTSA Drug and Alcohol Crash Risk Study |
 | **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
 | **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
 
@@ -95,6 +95,14 @@ Research shows that factors affecting crash frequency are different from factors
 - A riskier driver in a large SUV with modern safety features has *lower* fatality risk per crash, but more crashes
 - The combined model captures both dimensions of driving safety
 
+### Interaction Effects
+
+Some risk factors interact in ways that simple multiplication doesn't capture. This calculator models two key interactions:
+
+1. **Experience × Phone Use**: Research shows novice drivers face 2-4x higher crash risk from phone use than experienced drivers (VTTI data: texting 3.87x for novice vs 2.12x for experienced). When both factors are elevated, an additional interaction multiplier is applied.
+
+2. **Alcohol × Speed (Baked into Base Values)**: ~50% of alcohol-related crash risk is mediated through speeding behavior (alcohol reduces inhibition, leading to faster driving). To avoid double-counting, alcohol multipliers are reduced since speed risk is captured separately in the Driving Style factor.
+
 ### Unified Factors
 
 Some factors naturally affect both crash likelihood and severity. Rather than asking redundant questions, these are asked once with separate multipliers for each risk type:
@@ -107,7 +115,9 @@ Some factors naturally affect both crash likelihood and severity. Rather than as
 |---------|------------|---------------|------------------------|
 | Average driver (all defaults) | 1.0x (crash every ~18 years) | 1.0x | 1.0x (1 in 118 lifetime odds) |
 | Safe driver (defensive, no phone, well-rested, large SUV, always belted) | ~0.25x (crash every ~70 years) | ~0.5x | ~0.13x (1 in 900+ lifetime odds) |
-| Risky driver (aggressive, distracted, impaired, minicar, no seatbelt) | 100x+ (multiple crashes per year) | ~4x | 400x+ (extremely high risk) |
+| Risky driver (aggressive, distracted, impaired, minicar, no seatbelt) | 50-100x+ (multiple crashes per year) | ~4x | 200x+ (extremely high risk) |
+
+*Note: Alcohol multipliers are reduced to avoid double-counting speed-related risk. The "risky driver" example assumes impairment-only risk since speed is captured in "aggressive" driving style.*
 
 ## Design Principles
 
@@ -120,10 +130,13 @@ Some factors naturally affect both crash likelihood and severity. Rather than as
 
 ### Crash Risk Factors
 - [CDC Teen Driver Risk Factors](https://www.cdc.gov/teen-drivers/risk-factors/)
+- [VTTI Naturalistic Driving Studies - Distraction Risk](https://pmc.ncbi.nlm.nih.gov/articles/PMC4183154/)
 - [Cambridge Mobile Telematics Distracted Driving Report](https://www.cmtelematics.com/distracted-driving-report-2023/)
+- [Elvik Power Model - Speed and Road Safety](https://www.toi.no/getfile.php?mmfileid=13206)
 - [Tesla Safety Score Methodology](https://www.tesla.com/support/insurance/safety-score)
 - [AAA Foundation Sleep Deprivation Study](https://aaafoundation.org/acute-sleep-deprivation-risk-motor-vehicle-crash-involvement/)
-- [NHTSA Drunk Driving Statistics](https://www.nhtsa.gov/risky-driving/drunk-driving)
+- [NHTSA Drug and Alcohol Crash Risk Study (Blomberg et al.)](https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812355_drugalcoholcrashrisk.pdf)
+- [Crash Investigation Sampling System - Alcohol and Speed Interaction](https://pubmed.ncbi.nlm.nih.gov/39983026/)
 - [NHTSA Time of Day and Alcohol-Impaired Driving](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/811523)
 - [FHWA Weather Road Impact](https://ops.fhwa.dot.gov/weather/roadimpact.htm)
 - [NHTSA Rural/Urban Traffic Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
@@ -140,10 +153,12 @@ See the `TODO.md` file for detailed research notes on factor validation and meth
 ## Limitations
 
 - This is an estimate based on population-level statistics, not a prediction of individual outcomes
+- Interaction effects are modeled but simplified from full actuarial approaches (GLM with interaction terms)
+- Fatigue multipliers assume frequency of tired driving, not acute per-trip risk (which can be 4-11x for severe sleep deprivation)
+- Alcohol multipliers are reduced to avoid double-counting with speed; if you don't speed while impaired, actual risk may be higher than shown
 - Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for
 - Vehicle crashworthiness varies significantly within size classes
 - Self-assessment may not perfectly reflect actual driving behavior
-- The model assumes factors are mostly independent; reduced multipliers are used where correlation is known
 
 ## Future Improvements
 

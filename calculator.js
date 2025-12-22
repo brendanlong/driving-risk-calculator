@@ -65,9 +65,9 @@ const FACTORS = {
     id: "phoneUse",
     name: "Phone Use While Driving",
     description: "How do you typically use your phone while driving?",
-    source: "Cambridge Mobile Telematics (CMT) Distracted Driving Report 2023",
+    source: "VTTI Naturalistic Driving Studies; Cambridge Mobile Telematics",
     sourceUrl: "https://www.cmtelematics.com/distracted-driving-report-2023/",
-    methodology: "CMT analyzed millions of trips and found drivers with frequent phone interaction are 240% more likely to crash. 58% of trips involve some screen interaction, making hands-free the effective baseline.",
+    methodology: "VTTI naturalistic studies show texting increases crash risk 2-4x for passenger vehicles (the often-cited '23x' figure applies only to commercial trucks). Visual-manual tasks like texting are far riskier than hands-free talking (~1.0x). Novice drivers face 2-4x higher distraction risk than experienced drivers.",
     options: [
       {
         label: "Never touch my phone while driving",
@@ -100,9 +100,9 @@ const FACTORS = {
     id: "drivingStyle",
     name: "Driving Style",
     description: "How would you describe your typical driving behavior?",
-    source: "Octo Telematics; Tesla Safety Score methodology",
+    source: "Elvik Power Model; Kloeden et al.; Tesla Safety Score",
     sourceUrl: "https://www.tesla.com/support/insurance/safety-score",
-    methodology: "Combines speed behavior, following distance, and hard braking into a single factor to avoid double-counting correlated behaviors. Telematics data shows the riskiest 10% of drivers have 10x+ higher crash rates than the safest 10%.",
+    methodology: "Speed risk follows a Power Model: crash risk scales exponentially with speed (5 mph over ≈ 1.8x in urban areas, 10+ mph over ≈ 3-4x). This factor bundles speed, following distance, and hard braking to avoid double-counting. Speed-related risk from alcohol impairment is intentionally separated from this factor.",
     options: [
       {
         label: "Very defensive (large following gaps, smooth braking, anticipates hazards)",
@@ -124,15 +124,15 @@ const FACTORS = {
       },
       {
         label: "Somewhat aggressive (tailgates sometimes, 5-10 mph over limit)",
-        value: 1.6,
+        value: 1.8,
         isDefault: false,
-        explanation: "Reduced following distance and higher speeds compress reaction time and increase crash energy."
+        explanation: "Reduced following distance and higher speeds compress reaction time and increase crash energy. Speed risk is exponential: just 5 mph over has ~1.8x risk in urban areas."
       },
       {
         label: "Aggressive (frequent tailgating, 10+ mph over, frequent hard braking)",
-        value: 2.5,
+        value: 3.0,
         isDefault: false,
-        explanation: "Aggressive driving behaviors are strongly correlated with crash frequency in telematics data."
+        explanation: "Aggressive driving behaviors are strongly correlated with crash frequency. Speed risk grows exponentially: 10+ mph over can increase crash risk 3-4x or more."
       }
     ]
   },
@@ -159,15 +159,15 @@ const FACTORS = {
       },
       {
         label: "Sometimes drive when noticeably drowsy",
-        value: 1.5,
+        value: 1.7,
         isDefault: false,
-        explanation: "Drowsiness significantly impairs reaction time and decision-making."
+        explanation: "Drowsiness significantly impairs reaction time and decision-making. Driving on 5-6 hours of sleep has an acute crash risk of ~1.9x per trip."
       },
       {
         label: "Frequently drive very tired or sleep-deprived",
-        value: 2.0,
+        value: 2.5,
         isDefault: false,
-        explanation: "Severe fatigue approaches the impairment level of legal intoxication."
+        explanation: "Severe fatigue (4-5 hours sleep) has an acute crash risk of ~4.3x per trip, similar to 0.08 BAC. Frequent tired driving substantially elevates overall risk."
       }
     ]
   },
@@ -176,9 +176,9 @@ const FACTORS = {
     id: "impairment",
     name: "Alcohol / Impairment",
     description: "Do you ever drive after drinking alcohol or using impairing substances?",
-    source: "NHTSA Drunk Driving Statistics; Drug and Alcohol Crash Risk Study",
-    sourceUrl: "https://www.nhtsa.gov/risky-driving/drunk-driving",
-    methodology: "Risk increases exponentially with BAC, not linearly. 66% of fatal crashes between midnight-3AM involve alcohol. Even low BAC levels significantly impair reaction time and judgment.",
+    source: "NHTSA Drug and Alcohol Crash Risk Study (Blomberg et al.); Crash Investigation Sampling System",
+    sourceUrl: "https://www.nhtsa.gov/sites/nhtsa.gov/files/documents/812355_drugalcoholcrashrisk.pdf",
+    methodology: "These multipliers represent the impairment-only component of alcohol risk. Research shows ~50% of alcohol-related crash risk is mediated through speeding behavior (alcohol reduces inhibition, leading to faster driving). Since speed risk is captured in Driving Style, alcohol multipliers here are reduced to avoid double-counting.",
     options: [
       {
         label: "Never drive after any alcohol",
@@ -188,21 +188,21 @@ const FACTORS = {
       },
       {
         label: "Occasionally drive after 1-2 drinks (under legal limit)",
-        value: 2.0,
+        value: 1.5,
         isDefault: false,
-        explanation: "Even at 0.05% BAC, crash risk roughly doubles due to impaired reaction time."
+        explanation: "At 0.05% BAC, impairment-only crash risk is ~1.5x. Note: Research shows ~50% of alcohol-related crash risk comes from associated speeding behavior, which is captured separately in Driving Style."
       },
       {
         label: "Sometimes drive near the legal limit (0.08% BAC)",
-        value: 4.0,
+        value: 3.0,
         isDefault: false,
-        explanation: "At the legal limit, crash risk is approximately 4x higher than sober."
+        explanation: "At the legal limit, impairment-only risk is ~3x (reaction time, lane keeping). Speed-related risk from alcohol-induced disinhibition is captured in Driving Style factor."
       },
       {
         label: "Sometimes drive over the legal limit",
-        value: 10.0,
+        value: 7.0,
         isDefault: false,
-        explanation: "At 0.10-0.15% BAC, crash risk is 7-12x higher. Impairment is severe."
+        explanation: "At 0.10-0.15% BAC, impairment is severe with substantial loss of motor control. Combined with aggressive driving, total risk can exceed 20x."
       }
     ]
   },
@@ -469,6 +469,10 @@ function calculateRisk(selections, unifiedSelections = {}) {
   let totalMultiplier = 1.0;
   const breakdown = [];
 
+  // Track specific factor multipliers for interaction calculations
+  let experienceMultiplier = 1.0;
+  let phoneUseMultiplier = 1.0;
+
   // Apply standard crash risk factors
   for (const factorId of Object.keys(FACTORS)) {
     const factor = FACTORS[factorId];
@@ -476,6 +480,13 @@ function calculateRisk(selections, unifiedSelections = {}) {
     const option = factor.options[selectedIndex];
 
     totalMultiplier *= option.value;
+
+    // Track specific multipliers for interactions
+    if (factorId === "experience") {
+      experienceMultiplier = option.value;
+    } else if (factorId === "phoneUse") {
+      phoneUseMultiplier = option.value;
+    }
 
     breakdown.push({
       factorId: factor.id,
@@ -508,6 +519,29 @@ function calculateRisk(selections, unifiedSelections = {}) {
     });
   }
 
+  // Apply experience-distraction interaction
+  // Research shows novice drivers have ~1.8x higher crash risk from distracting activities
+  // (VTTI: texting 3.87x novice vs 2.12x experienced = 1.83x ratio)
+  // Coefficient of 0.3 calibrated to produce ~1.8x interaction at max excess values
+  let interactionMultiplier = 1.0;
+  if (experienceMultiplier > 1.0 && phoneUseMultiplier > 1.0) {
+    const excessExperience = experienceMultiplier - 1.0;
+    const excessPhone = phoneUseMultiplier - 1.0;
+    interactionMultiplier = 1 + (excessExperience * excessPhone * 0.3);
+    totalMultiplier *= interactionMultiplier;
+
+    breakdown.push({
+      factorId: "experiencePhoneInteraction",
+      factorName: "Experience × Distraction Interaction",
+      selection: "Novice + phone use",
+      multiplier: roundTo(interactionMultiplier, 2),
+      explanation: "Research shows novice drivers face 2-4x higher crash risk from phone use than experienced drivers. This interaction captures the elevated risk when both factors are present.",
+      source: "VTTI Naturalistic Driving Studies",
+      sourceUrl: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4183154/",
+      isInteraction: true
+    });
+  }
+
   // Calculate derived metrics
   const percentageChange = (totalMultiplier - 1) * 100;
   const expectedYearsBetweenCrashes = BASELINE_YEARS_BETWEEN_CRASHES / totalMultiplier;
@@ -518,7 +552,8 @@ function calculateRisk(selections, unifiedSelections = {}) {
     comparisonText: formatComparison(percentageChange),
     expectedYearsBetweenCrashes: roundTo(expectedYearsBetweenCrashes, 1),
     breakdown,
-    formula: "Total Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety"
+    interactionMultiplier: roundTo(interactionMultiplier, 2),
+    formula: "Total Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety × Interactions"
   };
 }
 
@@ -738,6 +773,64 @@ function getFatalityRiskLevel(multiplier) {
   return { level: "very-high", label: "Very High Fatality Risk" };
 }
 
+/**
+ * Calculate the effective multiplier for a factor option, accounting for interactions.
+ * This shows what the actual contribution would be given current other selections.
+ *
+ * @param {string} factorId - The factor being evaluated
+ * @param {number} optionValue - The base multiplier value of the option
+ * @param {Object} currentSelections - Current selections for all factors
+ * @returns {number} The effective multiplier including any interaction effects
+ */
+function getEffectiveMultiplier(factorId, optionValue, currentSelections) {
+  // Get the current values of factors that participate in interactions
+  const experienceFactor = FACTORS.experience;
+  const phoneUseFactor = FACTORS.phoneUse;
+
+  let experienceValue, phoneUseValue;
+
+  if (factorId === "experience") {
+    // We're evaluating an experience option - use the option value being considered
+    experienceValue = optionValue;
+    // Get current phone use selection
+    const phoneIndex = currentSelections.phoneUse ?? getDefaultIndex(phoneUseFactor);
+    phoneUseValue = phoneUseFactor.options[phoneIndex].value;
+  } else if (factorId === "phoneUse") {
+    // We're evaluating a phone use option - use the option value being considered
+    phoneUseValue = optionValue;
+    // Get current experience selection
+    const expIndex = currentSelections.experience ?? getDefaultIndex(experienceFactor);
+    experienceValue = experienceFactor.options[expIndex].value;
+  } else {
+    // No interaction for this factor
+    return optionValue;
+  }
+
+  // Calculate interaction effect
+  if (experienceValue > 1.0 && phoneUseValue > 1.0) {
+    const excessExperience = experienceValue - 1.0;
+    const excessPhone = phoneUseValue - 1.0;
+    const interactionMultiplier = 1 + (excessExperience * excessPhone * 0.3);
+
+    // Return the option value multiplied by the portion of interaction attributable to this factor
+    // We split the interaction effect proportionally between the two factors
+    const totalExcess = excessExperience + excessPhone;
+    let attributablePortion;
+
+    if (factorId === "experience") {
+      attributablePortion = excessExperience / totalExcess;
+    } else {
+      attributablePortion = excessPhone / totalExcess;
+    }
+
+    // The effective multiplier is the base value plus its share of the interaction boost
+    const interactionBoost = interactionMultiplier - 1;
+    return optionValue * (1 + interactionBoost * attributablePortion);
+  }
+
+  return optionValue;
+}
+
 // Export for use in browser
 if (typeof window !== "undefined") {
   window.FACTORS = FACTORS;
@@ -749,8 +842,10 @@ if (typeof window !== "undefined") {
   window.getDefaultSelections = getDefaultSelections;
   window.getDefaultSeveritySelections = getDefaultSeveritySelections;
   window.getDefaultUnifiedSelections = getDefaultUnifiedSelections;
+  window.getDefaultIndex = getDefaultIndex;
   window.getRiskLevel = getRiskLevel;
   window.getFatalityRiskLevel = getFatalityRiskLevel;
+  window.getEffectiveMultiplier = getEffectiveMultiplier;
   window.BASELINE_YEARS_BETWEEN_CRASHES = BASELINE_YEARS_BETWEEN_CRASHES;
   window.BASELINE_FATALITY_RATE_PER_100M_VMT = BASELINE_FATALITY_RATE_PER_100M_VMT;
 }
@@ -767,8 +862,10 @@ if (typeof module !== "undefined" && module.exports) {
     getDefaultSelections,
     getDefaultSeveritySelections,
     getDefaultUnifiedSelections,
+    getDefaultIndex,
     getRiskLevel,
     getFatalityRiskLevel,
+    getEffectiveMultiplier,
     BASELINE_YEARS_BETWEEN_CRASHES,
     BASELINE_FATALITY_RATE_PER_100M_VMT
   };

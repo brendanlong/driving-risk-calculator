@@ -152,8 +152,15 @@
             </ul>
 
             <h3>Crash Risk Formula</h3>
-            <code>Crash Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety</code>
+            <code>Crash Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety × Interactions</code>
             <p>The average driver files a collision claim approximately once every <strong>17.9 years</strong>. Your expected time between crashes is calculated by dividing this baseline by your risk multiplier.</p>
+
+            <h3>Interaction Effects</h3>
+            <p>Some risk factors interact with each other in ways that simple multiplication doesn't capture:</p>
+            <ul>
+              <li><strong>Experience × Phone Use:</strong> Research shows novice drivers face 2-4x higher crash risk from phone use than experienced drivers. This interaction adds extra risk when both factors are elevated.</li>
+              <li><strong>Alcohol × Speed:</strong> ~50% of alcohol-related crash risk is mediated through speeding (alcohol reduces inhibition). To avoid double-counting, alcohol multipliers are reduced since speed risk is captured in Driving Style.</li>
+            </ul>
 
             <h3>Fatality Risk Formula</h3>
             <code>Fatality Risk = Crash Risk × Severity Risk</code>
@@ -178,6 +185,8 @@
             <h3>Limitations</h3>
             <ul>
               <li>This is an estimate based on population-level statistics, not a prediction of individual outcomes</li>
+              <li>Interaction effects between factors are modeled but simplified from full actuarial approaches (GLM with interaction terms)</li>
+              <li>Fatigue multipliers assume frequency of tired driving, not acute per-trip risk (which can be 4-11x)</li>
               <li>Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for</li>
               <li>Vehicle crashworthiness varies significantly within size classes</li>
               <li>Self-assessment may not perfectly reflect actual behavior</li>
@@ -311,6 +320,9 @@
 
         const optionMultiplier = document.createElement('span');
         optionMultiplier.className = 'option-multiplier';
+        optionMultiplier.dataset.factorId = factor.id;
+        optionMultiplier.dataset.optionIndex = index;
+        optionMultiplier.dataset.baseValue = option.value;
         optionMultiplier.textContent = formatMultiplier(option.value);
 
         optionText.appendChild(optionLabel);
@@ -454,10 +466,47 @@
     }
 
     // Format multiplier for display
-    function formatMultiplier(value) {
-      if (value === 1.0) return '1.0x (average)';
-      if (value < 1) return `${value}x (safer)`;
-      return `${value}x (riskier)`;
+    function formatMultiplier(value, baseValue = null) {
+      // Round to 2 decimal places for display
+      const displayValue = Math.round(value * 100) / 100;
+      const isEffective = baseValue !== null && Math.abs(value - baseValue) > 0.01;
+
+      let label;
+      if (Math.abs(displayValue - 1.0) < 0.01) {
+        label = 'average';
+      } else if (displayValue < 1) {
+        label = 'safer';
+      } else {
+        label = 'riskier';
+      }
+
+      if (isEffective) {
+        return `${displayValue}x* (${label})`;
+      }
+      return `${displayValue}x (${label})`;
+    }
+
+    // Update all multiplier displays to show effective values with interactions
+    function updateMultiplierDisplays() {
+      const multiplierElements = document.querySelectorAll('.option-multiplier[data-factor-id]');
+
+      multiplierElements.forEach(el => {
+        const factorId = el.dataset.factorId;
+        const baseValue = parseFloat(el.dataset.baseValue);
+
+        // Calculate effective multiplier considering interactions
+        const effectiveValue = getEffectiveMultiplier(factorId, baseValue, currentSelections);
+        el.textContent = formatMultiplier(effectiveValue, baseValue);
+
+        // Add a visual indicator if there's an interaction effect
+        if (Math.abs(effectiveValue - baseValue) > 0.01) {
+          el.classList.add('has-interaction');
+          el.title = `Base: ${baseValue}x, with interaction: ${Math.round(effectiveValue * 100) / 100}x`;
+        } else {
+          el.classList.remove('has-interaction');
+          el.title = '';
+        }
+      });
     }
 
     // Handle selection changes
@@ -473,6 +522,9 @@
       } else if (formType === 'unified') {
         currentUnifiedSelections[factorId] = optionIndex;
       }
+
+      // Update multiplier displays to reflect interaction effects
+      updateMultiplierDisplays();
       updateResults();
     }
 
