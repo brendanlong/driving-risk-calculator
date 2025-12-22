@@ -89,7 +89,7 @@
                     <th>Factor</th>
                     <th>Your Selection</th>
                     <th>Multiplier</th>
-                    <th>Source</th>
+                    <th>Source & Derivation</th>
                   </tr>
                 </thead>
                 <tbody id="breakdown-body">
@@ -146,7 +146,7 @@
                     <th>Factor</th>
                     <th>Your Selection</th>
                     <th>Multiplier</th>
-                    <th>Source</th>
+                    <th>Source & Derivation</th>
                   </tr>
                 </thead>
                 <tbody id="severity-breakdown-body">
@@ -694,7 +694,33 @@
       row.appendChild(multiplierCell);
 
       const sourceCell = document.createElement('td');
-      sourceCell.innerHTML = `<a href="${item.sourceUrl}" target="_blank" rel="noopener">${item.source}</a>`;
+      // Create expandable citation display
+      const sourceContainer = document.createElement('div');
+      const sourceLink = document.createElement('a');
+      sourceLink.href = item.sourceUrl;
+      sourceLink.target = '_blank';
+      sourceLink.rel = 'noopener';
+      sourceLink.textContent = item.source;
+      sourceContainer.appendChild(sourceLink);
+
+      // Add citation if available
+      if (item.citation) {
+        const citationDetails = document.createElement('details');
+        citationDetails.className = 'citation-details';
+        const citationSummary = document.createElement('summary');
+        citationSummary.textContent = 'Show derivation';
+        citationSummary.className = 'citation-summary';
+        citationDetails.appendChild(citationSummary);
+
+        const citationContent = document.createElement('div');
+        citationContent.className = 'citation-content';
+        citationContent.textContent = item.citation;
+        citationDetails.appendChild(citationContent);
+
+        sourceContainer.appendChild(citationDetails);
+      }
+
+      sourceCell.appendChild(sourceContainer);
       row.appendChild(sourceCell);
 
       return row;

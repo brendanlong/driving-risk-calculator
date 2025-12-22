@@ -725,3 +725,55 @@ footer {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
+
+/* Citation Details Styling */
+.citation-details {
+  margin-top: 0.5rem;
+  padding: 0;
+  border: none;
+}
+
+.citation-summary {
+  cursor: pointer;
+  color: var(--accent-color);
+  font-size: 0.85rem;
+  font-weight: 500;
+  list-style: none;
+  padding: 0.25rem 0;
+  user-select: none;
+}
+
+.citation-summary:hover {
+  text-decoration: underline;
+}
+
+.citation-summary::-webkit-details-marker,
+.citation-summary::marker {
+  display: none;
+}
+
+.citation-summary::before {
+  content: "▸ ";
+  display: inline-block;
+  transition: transform 0.2s;
+}
+
+.citation-details[open] .citation-summary::before {
+  transform: rotate(90deg);
+}
+
+.citation-content {
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  background: #f3f4f6;
+  border-left: 3px solid var(--accent-color);
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-color);
+  white-space: pre-wrap;
+}
+
+.breakdown-table td {
+  vertical-align: top;
+}
