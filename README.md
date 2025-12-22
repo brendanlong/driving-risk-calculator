@@ -70,10 +70,10 @@ These factors affect how likely you are to be involved in a crash.
 | Factor | Range | Source |
 |--------|-------|--------|
 | **Driving Experience** | 0.7x – 3.0x | CDC Teen Driver Risk Factors |
-| **Phone Use** | 0.75x – 2.4x | VTTI Naturalistic Driving Studies |
+| **Phone Use** | 0.75x – 8.0x | VTTI Naturalistic Driving Studies |
 | **Speed & Following Distance** | 0.6x – 3.0x | Elvik Power Model, Kloeden et al. |
 | **Hazard Scanning & Awareness** | 0.7x – 1.3x | NHTSA NMVCCS, Smith System |
-| **Alertness/Fatigue** | 0.85x – 2.5x | AAA Foundation for Traffic Safety |
+| **Alertness/Fatigue** | 0.85x – 5.0x | AAA Foundation for Traffic Safety |
 | **Alcohol/Impairment** | 1.0x – 7.0x | NHTSA Drug and Alcohol Crash Risk Study |
 | **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
 | **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
@@ -122,6 +122,28 @@ Some risk factors interact in ways that simple multiplication doesn't capture. T
 1. **Experience × Phone Use**: Research shows novice drivers face 2-4x higher crash risk from phone use than experienced drivers (VTTI data: texting 3.87x for novice vs 2.12x for experienced). When both factors are elevated, an additional interaction multiplier is applied.
 
 2. **Alcohol × Speed (Baked into Base Values)**: ~50% of alcohol-related crash risk is mediated through speeding behavior (alcohol reduces inhibition, leading to faster driving). To avoid double-counting, alcohol multipliers are reduced since speed risk is captured separately in the Driving Style factor.
+
+### Distraction Risk Tiers
+
+Phone use risk varies dramatically by activity type:
+
+| Activity | Risk Multiplier | Notes |
+|----------|-----------------|-------|
+| Hands-free talking | ~1.0x | Cognitive distraction only; drivers compensate by watching road |
+| GPS/music glances | ~1.5x | Brief visual distraction (<2 sec) |
+| Handheld dialing/browsing | ~2.4x | Visual + manual distraction |
+| Texting/social media | 8.0x+ | Visual + manual + cognitive ("perfect storm"); VTTI shows 8-23x |
+
+### Sleep Deprivation Risk Tiers
+
+Crash risk increases exponentially with sleep loss (AAA Foundation data):
+
+| Sleep in Past 24h | Risk Multiplier | BAC Equivalent |
+|-------------------|-----------------|----------------|
+| 7+ hours | ~0.85x | Sober baseline |
+| 5-6 hours | ~1.9x | ~0.05% BAC |
+| 4-5 hours | ~4.3x | ~0.08% BAC |
+| <4 hours | 11.5x | 0.12-0.15% BAC |
 
 ### Unified Factors
 
@@ -172,11 +194,28 @@ Some factors naturally affect both crash likelihood and severity. Rather than as
 
 See the `TODO.md` file for detailed research notes on factor validation and methodology.
 
+## Methodology Validation
+
+This calculator has been validated against an independent actuarial audit comparing its multipliers to epidemiological research from NHTSA, VTTI, IIHS, FHWA, and AAA Foundation. Key findings:
+
+**Validated as Accurate:**
+- Baseline fatality rate (1.26/100M VMT)
+- Average annual VMT (13,500 miles)
+- Crash interval baseline (17.9 years)
+- New driver multiplier (3.0x)
+- Alcohol multipliers (reduced to avoid double-counting with speed)
+- Night driving multiplier (1.6x, de-confounded from alcohol/fatigue)
+- Speed multipliers (conservative but defensible)
+- Multiplicative model architecture (captures synergistic risk effects)
+
+**Calibrated Based on Audit:**
+- Phone use: Added texting tier (8.0x) to capture extreme visual-manual distraction risk
+- Sleep deprivation: Added acute tier (5.0x) to capture severe sleep loss comparable to high BAC
+
 ## Limitations
 
 - This is an estimate based on population-level statistics, not a prediction of individual outcomes
 - Interaction effects are modeled but simplified from full actuarial approaches (GLM with interaction terms)
-- Fatigue multipliers assume frequency of tired driving, not acute per-trip risk (which can be 4-11x for severe sleep deprivation)
 - Alcohol multipliers are reduced to avoid double-counting with speed; if you don't speed while impaired, actual risk may be higher than shown
 - Some factors (Time of Day, Alertness, Impairment) have correlations that are partially but not fully accounted for
 - Vehicle crashworthiness varies significantly within size classes

@@ -1,5 +1,33 @@
 # Driving Risk Calculator - Future Factors
 
+## Actuarial Audit Summary (December 2025)
+
+An independent actuarial audit validated the calculator's methodology against epidemiological research from NHTSA, VTTI, IIHS, FHWA, and AAA Foundation. Key findings:
+
+### Validated as Accurate
+| Factor | Calculator Value | Research Benchmark | Assessment |
+|--------|------------------|-------------------|------------|
+| Baseline Fatality Rate | 1.26/100M VMT | 1.26-1.34 | Accurate |
+| Crash Interval | 17.9 years | 7-40 years | Defensible (aligns with police-reported) |
+| New Driver (<2 yr) | 3.0x | 3.0x-4.0x | Accurate |
+| Alcohol (Over Limit) | 7.0x | 4.0x-20.0x | Accurate (synergistic with speed) |
+| Night Driving | 1.6x | 1.5x-3.0x (adj.) | Accurate (de-confounded) |
+| Speeding (10+ mph) | 3.0x | 2.3x-6.0x | Conservative (damped) |
+
+### Calibrated Based on Audit
+| Factor | Old Value | New Value | Research Benchmark |
+|--------|-----------|-----------|-------------------|
+| Phone Use (Texting) | 2.4x max | 8.0x tier added | 8.0x-23.2x |
+| Sleep Deprivation | 2.5x max | 5.0x tier added | 4.3x-11.5x |
+
+### Key Validation Points
+- **Multiplicative model**: Confirmed as necessary to capture synergistic risk effects
+- **Alcohol × Speed handling**: Sophisticated approach to avoid double-counting validated
+- **Experience × Phone interaction**: Correctly models higher distraction risk for novice drivers
+- **De-confounded factors**: Night driving and time-of-day multipliers correctly separated from fatigue/alcohol
+
+---
+
 ## Crash Risk Factors (Frequency)
 
 Prioritized by strength of research support and independence from existing factors.

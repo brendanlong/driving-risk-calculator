@@ -70,7 +70,7 @@ const FACTORS = {
     description: "How do you typically use your phone while driving?",
     source: "VTTI Naturalistic Driving Studies; Cambridge Mobile Telematics",
     sourceUrl: "https://www.cmtelematics.com/distracted-driving-report-2023/",
-    methodology: "VTTI naturalistic studies show texting increases crash risk 2-4x for passenger vehicles (the often-cited '23x' figure applies only to commercial trucks). Visual-manual tasks like texting are far riskier than hands-free talking (~1.0x). Novice drivers face 2-4x higher distraction risk than experienced drivers.",
+    methodology: "VTTI naturalistic studies distinguish between distraction types: hands-free talking has negligible crash risk (~1.0x), dialing/browsing increases risk 2.5-3x, but texting creates a 'perfect storm' of visual, manual, and cognitive distraction with risk multipliers of 8-23x. The often-cited '23x' figure applies to commercial trucks; light vehicles show 8-12x for sustained visual-manual tasks. Novice drivers face 2-4x higher distraction risk than experienced drivers.",
     options: [
       {
         label: "Never touch my phone while driving",
@@ -85,16 +85,22 @@ const FACTORS = {
         explanation: "Baseline: Represents typical behavior where most drivers use hands-free occasionally."
       },
       {
-        label: "Occasional glances or quick texts",
+        label: "Occasional glances (GPS, music)",
         value: 1.5,
         isDefault: false,
-        explanation: "Even brief interactions create \"eyes off road\" periods that significantly increase crash risk."
+        explanation: "Brief glances under 2 seconds create manageable but elevated risk."
       },
       {
-        label: "Frequent phone interaction",
+        label: "Frequent handheld interaction (dialing, browsing)",
         value: 2.4,
         isDefault: false,
-        explanation: "Drivers in the highest phone-use category are 240% more likely to crash (CMT data)."
+        explanation: "Handheld talking and GPS adjustment increase crash risk ~2.4x (CMT data). This level of phone use significantly impairs attention."
+      },
+      {
+        label: "Texting or social media while driving",
+        value: 8.0,
+        isDefault: false,
+        explanation: "Texting combines visual, manual, and cognitive distraction. VTTI naturalistic studies show 8-12x crash risk for sustained visual-manual tasks requiring >2 seconds eyes-off-road. This is comparable to drunk driving at 0.15%+ BAC."
       }
     ]
   },
@@ -181,7 +187,7 @@ const FACTORS = {
     description: "How often do you drive when tired or drowsy?",
     source: "AAA Foundation for Traffic Safety",
     sourceUrl: "https://aaafoundation.org/acute-sleep-deprivation-risk-motor-vehicle-crash-involvement/",
-    methodology: "60% of adults admit to driving while tired. Acute sleep deprivation (<4-5 hours) produces impairment similar to 0.08-0.10% BAC. Drowsy driving contributes to an estimated 328,000 crashes annually.",
+    methodology: "60% of adults admit to driving while tired. AAA Foundation research shows crash risk increases exponentially with sleep deprivation: 5-6 hours sleep = 1.9x risk, 4-5 hours = 4.3x risk, and less than 4 hours = 11.5x risk (comparable to 0.12-0.15% BAC). Drowsy driving contributes to an estimated 328,000 crashes annually.",
     options: [
       {
         label: "Always well-rested when driving",
@@ -202,10 +208,16 @@ const FACTORS = {
         explanation: "Drowsiness significantly impairs reaction time and decision-making. Driving on 5-6 hours of sleep has an acute crash risk of ~1.9x per trip."
       },
       {
-        label: "Frequently drive very tired or sleep-deprived",
+        label: "Frequently drive tired (4-5 hours sleep)",
         value: 2.5,
         isDefault: false,
-        explanation: "Severe fatigue (4-5 hours sleep) has an acute crash risk of ~4.3x per trip, similar to 0.08 BAC. Frequent tired driving substantially elevates overall risk."
+        explanation: "Regular fatigue (4-5 hours sleep) has an acute crash risk of ~4.3x per trip, similar to 0.08 BAC. Frequent tired driving substantially elevates overall risk."
+      },
+      {
+        label: "Drive with acute sleep deprivation (<4 hours sleep)",
+        value: 5.0,
+        isDefault: false,
+        explanation: "Acute sleep deprivation (<4 hours in past 24) carries 11.5x crash risk per trip—equivalent to 0.12-0.15% BAC. This represents 'drowsy driving is drunk driving' at its most severe. The 5.0x multiplier assumes occasional rather than constant severe deprivation."
       }
     ]
   },
