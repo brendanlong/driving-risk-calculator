@@ -190,19 +190,21 @@ Before using any risk multiplier, it's critical to understand how it was measure
 
 > **Methodology**: **Population statistics** from FARS. Percentage of fatal crashes where driver had BAC >= 0.08%.
 >
-> **Causation**: Correlation only. Shows when drunk driving happens, not the risk of driving at that time. A sober driver at 2am doesn't have 7x risk just because others are drunk.
->
-> **Confounding**: Heavy. Late-night drivers are a different population (younger, more likely impaired). This data conflates "time of day" with "who drives at that time."
+> **Causation**: Correlation only. Shows when drivers in fatal crashes were drunk, not whether the drunk driving caused the crash.
 
 | Time Period | % Fatal Crashes with Alcohol | vs 9am-Noon |
 |-------------|------------------------------|-------------|
-| 9:00 AM - Noon | 9% | 1.0x (baseline) |
-| 3:00 PM - 6:00 PM | 19% | 2.1x |
-| 6:00 PM - 9:00 PM | 33% | 3.7x |
-| 9:00 PM - Midnight | 46% | 5.1x |
-| Midnight - 3:00 AM | 66% | 7.3x |
+| 9:00 AM - Noon | 9% | 0.3x |
+| Noon - 3:00 PM | 11% | 0.3x |
+| 3:00 PM - 6:00 PM | 19% | 0.6x |
+| 6:00 PM - 9:00 PM | 33% | 1.0x |
+| 9:00 PM - Midnight | 46% | 1.5x |
+| Midnight - 3:00 AM | 66% | 2.1x |
+| 3:00 AM - 6:00 AM | 52% | 1.7x |
+| 6:00 AM - 9:00 AM | 15% | 0.5x |
+| Total | 32% | 1.0x (baseline) |
 
-**Source**: [NHTSA FARS Data](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/811523)
+**Source**: [NHTSA FARS 2009 Annual Report File](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/811523)
 
 ---
 
