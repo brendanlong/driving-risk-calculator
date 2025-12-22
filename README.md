@@ -4,6 +4,12 @@ A web-based calculator that helps people understand how their driving behavior a
 
 ## Quick Start
 
+### GH Pages
+
+View the calculator on GitHub pages: [Driving Risk Calculator](https://brendanlong.github.io/driving-risk-calculator/)
+
+### Local
+
 Open `index.html` in your browser, or serve it locally:
 
 ```bash
