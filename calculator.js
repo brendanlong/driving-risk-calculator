@@ -599,11 +599,18 @@ function calculateRisk(selections, unifiedSelections = {}, annualMiles = AVERAGE
   const milesMultiplier = annualMiles / AVERAGE_ANNUAL_VMT;
   const expectedYearsBetweenCrashes = BASELINE_YEARS_BETWEEN_CRASHES / (totalMultiplier * milesMultiplier);
 
+  // Calculate crashes per million miles
+  // Baseline: 1 crash per (17.9 years × 13,500 miles/year) = 1 per 241,650 miles
+  // = 4.14 crashes per million miles for average driver
+  const baselineCrashesPerMillionMiles = 1000000 / (BASELINE_YEARS_BETWEEN_CRASHES * AVERAGE_ANNUAL_VMT);
+  const crashesPerMillionMiles = baselineCrashesPerMillionMiles * totalMultiplier;
+
   return {
     totalMultiplier: roundTo(totalMultiplier, 2),
     percentageChange: roundTo(percentageChange, 0),
     comparisonText: formatComparison(percentageChange),
     expectedYearsBetweenCrashes: roundTo(expectedYearsBetweenCrashes, 1),
+    crashesPerMillionMiles: roundTo(crashesPerMillionMiles, 2),
     breakdown,
     interactionMultiplier: roundTo(interactionMultiplier, 2),
     formula: "Total Risk = Experience × Phone × Style × Awareness × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety × Interactions"
@@ -750,6 +757,10 @@ function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults, an
 
   const percentageChange = (combinedMultiplier - 1) * 100;
 
+  // Calculate fatalities per million miles
+  // Baseline: 1.26 deaths per 100M VMT = 0.0126 deaths per million miles
+  const fatalitiesPerMillionMiles = (BASELINE_FATALITY_RATE_PER_100M_VMT / 100) * combinedMultiplier;
+
   return {
     combinedMultiplier: roundTo(combinedMultiplier, 2),
     crashRiskMultiplier: crashRiskResults.totalMultiplier,
@@ -760,6 +771,7 @@ function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults, an
     annualFatalityRate: roundTo(annualFatalityRate * 100, 4),
     lifetimeOdds: lifetimeOdds,
     annualOdds: annualOdds,
+    fatalitiesPerMillionMiles: roundTo(fatalitiesPerMillionMiles, 4),
     formula: "Combined Fatality Risk = Crash Risk × Severity Risk"
   };
 }

@@ -68,10 +68,14 @@
             </div>
           </div>
 
-          <div class="result-details result-details-single">
+          <div class="result-details">
             <div class="detail-card">
               <span class="detail-value" id="years-between">17.9</span>
               <span class="detail-label">expected years between crashes</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-value" id="crashes-per-million">4.14</span>
+              <span class="detail-label">crashes per million miles</span>
             </div>
           </div>
 
@@ -114,6 +118,10 @@
             <div class="detail-card">
               <span class="detail-value" id="lifetime-odds">1 in 118</span>
               <span class="detail-label">lifetime fatality odds</span>
+            </div>
+            <div class="detail-card">
+              <span class="detail-value" id="fatalities-per-million">0.0126</span>
+              <span class="detail-label">fatalities per million miles</span>
             </div>
           </div>
 
@@ -589,6 +597,7 @@
       multiplierEl.className = 'multiplier ' + crashRiskLevel.level;
 
       document.getElementById('years-between').textContent = crashResults.expectedYearsBetweenCrashes;
+      document.getElementById('crashes-per-million').textContent = crashResults.crashesPerMillionMiles;
       document.getElementById('formula').textContent = crashResults.formula;
 
       // Update crash breakdown table
@@ -618,6 +627,7 @@
 
       document.getElementById('severity-multiplier').textContent = severityResults.totalMultiplier + 'x';
       document.getElementById('lifetime-odds').textContent = '1 in ' + fatalityResults.lifetimeOdds.toLocaleString();
+      document.getElementById('fatalities-per-million').textContent = fatalityResults.fatalitiesPerMillionMiles;
       document.getElementById('fatality-formula').textContent = fatalityResults.formula;
 
       // Update formula display
