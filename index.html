@@ -376,6 +376,14 @@
 
       fieldset.appendChild(optionsDiv);
 
+      // Add disclaimer if present (visible by default)
+      if (factor.disclaimer) {
+        const disclaimer = document.createElement('p');
+        disclaimer.className = 'factor-disclaimer';
+        disclaimer.innerHTML = `<strong>Note:</strong> ${factor.disclaimer}`;
+        fieldset.appendChild(disclaimer);
+      }
+
       // Add collapsible explanation section
       const details = document.createElement('details');
       details.className = 'factor-details';
