@@ -147,6 +147,22 @@ header h1 {
   margin-bottom: 0.75rem;
 }
 
+.factor-disclaimer {
+  background: #fef3c7;
+  border-left: 3px solid #f59e0b;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #78350f;
+}
+
+.factor-disclaimer strong {
+  color: #92400e;
+  font-weight: 600;
+}
+
 /* Options */
 .options {
   display: flex;
