@@ -23,7 +23,7 @@ Environment & Vehicle Safety → applies to both Crash Risk and Severity Risk
 
 ### Crash Risk (Frequency)
 ```
-Crash Risk = Experience × Phone Use × Driving Style × Alertness
+Crash Risk = Experience × Phone Use × Speed/Following × Hazard Awareness × Alertness
            × Impairment × Time of Day × Weather × Environment × Vehicle Safety
 ```
 
@@ -65,11 +65,25 @@ These factors affect how likely you are to be involved in a crash.
 |--------|-------|--------|
 | **Driving Experience** | 0.7x – 3.0x | CDC Teen Driver Risk Factors |
 | **Phone Use** | 0.75x – 2.4x | VTTI Naturalistic Driving Studies |
-| **Driving Style** | 0.6x – 3.0x | Elvik Power Model, Kloeden et al. |
+| **Speed & Following Distance** | 0.6x – 3.0x | Elvik Power Model, Kloeden et al. |
+| **Hazard Scanning & Awareness** | 0.7x – 1.3x | NHTSA NMVCCS, Smith System |
 | **Alertness/Fatigue** | 0.85x – 2.5x | AAA Foundation for Traffic Safety |
 | **Alcohol/Impairment** | 1.0x – 7.0x | NHTSA Drug and Alcohol Crash Risk Study |
 | **Time of Day** | 0.9x – 1.6x | NHTSA Time of Day Studies |
 | **Weather Conditions** | 1.0x – 2.0x | FHWA Weather Road Impact |
+
+### Crash Causation Breakdown (NHTSA NMVCCS)
+
+According to NHTSA research, 94% of crashes are caused by human error:
+
+| Error Category | % of Crashes | Addressed By |
+|----------------|--------------|--------------|
+| **Recognition Errors** | 41% | Hazard Scanning & Awareness, Phone Use |
+| **Decision Errors** | 33% | Speed & Following Distance |
+| **Performance Errors** | 11% | Prevented by avoiding emergencies |
+| **Non-Performance** | 7% | Alertness/Fatigue |
+
+This data comes from commercial fleet safety programs (Smith System, UPS Circle of Honor) which demonstrate that sustained defensive driving practices can achieve 60-70% crash reductions.
 
 ## Severity/Fatality Risk Factors
 
@@ -141,6 +155,8 @@ Some factors naturally affect both crash likelihood and severity. Rather than as
 - [FHWA Weather Road Impact](https://ops.fhwa.dot.gov/weather/roadimpact.htm)
 - [NHTSA Rural/Urban Traffic Fatalities](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/813599)
 - [IIHS AEB Effectiveness](https://www.iihs.org/news/detail/life-saving-benefits-of-esc-continue-to-accrue)
+- [NHTSA NMVCCS Critical Reasons for Crashes](https://crashstats.nhtsa.dot.gov/Api/Public/Publication/812115)
+- [Smith System Defensive Driving - Fleet Safety Results](https://www.smith-system.com/blog/2023-10-03-how-cintas-reduces-collisions-and-saves-lives-with-smith-system)
 
 ### Severity/Fatality Factors
 - [IIHS Driver Death Rates by Vehicle Type](https://www.iihs.org/news/detail/latest-driver-death-rates-highlight-dangers-of-muscle-cars)

@@ -4,8 +4,8 @@
  * Calculates relative crash risk based on driving behaviors.
  * All multipliers are sourced from peer-reviewed research and industry data.
  *
- * Crash Risk Formula: Total Risk = Experience × Phone Use × Driving Style × Alertness
- *                                × Impairment × Time of Day × Weather × Route Type × ADAS
+ * Crash Risk Formula: Total Risk = Experience × Phone Use × Driving Style × Hazard Awareness
+ *                                × Alertness × Impairment × Time of Day × Weather × Environment × ADAS
  *
  * Fatality Risk Formula: Fatality Risk (given crash) = Vehicle Size × Seatbelt
  *
@@ -101,23 +101,23 @@ const FACTORS = {
 
   drivingStyle: {
     id: "drivingStyle",
-    name: "Driving Style",
-    description: "How would you describe your typical driving behavior?",
+    name: "Speed & Following Distance",
+    description: "How do you typically handle speed and following distance?",
     source: "Elvik Power Model; Kloeden et al.; Tesla Safety Score",
     sourceUrl: "https://www.tesla.com/support/insurance/safety-score",
-    methodology: "Speed risk follows a Power Model: crash risk scales exponentially with speed (5 mph over ≈ 1.8x in urban areas, 10+ mph over ≈ 3-4x). This factor bundles speed, following distance, and hard braking to avoid double-counting. Speed-related risk from alcohol impairment is intentionally separated from this factor.",
+    methodology: "Speed risk follows a Power Model: crash risk scales exponentially with speed (5 mph over ≈ 1.8x in urban areas, 10+ mph over ≈ 3-4x). This factor addresses 'decision errors' which cause 33% of crashes (NHTSA NMVCCS). Speed-related risk from alcohol impairment is intentionally separated from this factor.",
     options: [
       {
-        label: "Very defensive (large following gaps, smooth braking, anticipates hazards)",
+        label: "Very conservative (4+ second gap, always at or below limit)",
         value: 0.6,
         isDefault: false,
-        explanation: "Defensive drivers maintain 3+ second gaps, rarely brake hard, and actively scan for hazards."
+        explanation: "Maximum safety margins: 4+ second following distance, never exceeds speed limit, smooth braking. This level of caution is rare but significantly reduces crash risk."
       },
       {
-        label: "Defensive (3-second gap, rarely hard brakes)",
+        label: "Conservative (3-second gap, at speed limit)",
         value: 0.8,
         isDefault: false,
-        explanation: "Above-average caution provides meaningful risk reduction."
+        explanation: "Above-average caution: maintains 3-second following distance, rarely exceeds limit, seldom needs to brake hard."
       },
       {
         label: "Normal (flow of traffic, occasional hard braking)",
@@ -136,6 +136,41 @@ const FACTORS = {
         value: 3.0,
         isDefault: false,
         explanation: "Aggressive driving behaviors are strongly correlated with crash frequency. Speed risk grows exponentially: 10+ mph over can increase crash risk 3-4x or more."
+      }
+    ]
+  },
+
+  hazardAwareness: {
+    id: "hazardAwareness",
+    name: "Hazard Scanning & Awareness",
+    description: "How actively do you scan for and anticipate potential hazards?",
+    source: "NHTSA NMVCCS; Smith System; Commercial Fleet Safety Programs",
+    sourceUrl: "https://crashstats.nhtsa.dot.gov/Api/Public/Publication/812115",
+    methodology: "Recognition errors ('inadequate surveillance', 'looked but didn't see') cause 41% of crashes according to NHTSA. Commercial fleets using active scanning techniques (Smith System: 'Keep Your Eyes Moving', 'Get The Big Picture', 'Aim High in Steering') achieve 60% crash reductions. Key behaviors: scanning intersections before entering, checking mirrors every 5-8 seconds, looking 12+ seconds ahead.",
+    options: [
+      {
+        label: "Highly vigilant (active scanning, always verify intersections)",
+        value: 0.7,
+        isDefault: false,
+        explanation: "Practices Smith System-level scanning: checks intersections before entering (even on green), mirrors every 5-8 sec, scans 12-15 seconds ahead, always knows escape routes. Commercial fleets achieve 60% crash reductions with these techniques."
+      },
+      {
+        label: "Above average (frequently scan ahead, regular mirror checks)",
+        value: 0.85,
+        isDefault: false,
+        explanation: "Regular mirror checks, usually scans well ahead, anticipates most common hazards before they develop."
+      },
+      {
+        label: "Average awareness",
+        value: 1.0,
+        isDefault: true,
+        explanation: "Baseline: Typical driver awareness. Focus primarily on immediate surroundings, may miss developing hazards in periphery."
+      },
+      {
+        label: "Below average ('Where did that car come from?')",
+        value: 1.3,
+        isDefault: false,
+        explanation: "Frequently surprised by traffic changes, pedestrians, or merging vehicles. 'Looked but didn't see' situations are common—this pattern accounts for a large portion of crashes."
       }
     ]
   },
@@ -559,7 +594,7 @@ function calculateRisk(selections, unifiedSelections = {}, annualMiles = AVERAGE
     expectedYearsBetweenCrashes: roundTo(expectedYearsBetweenCrashes, 1),
     breakdown,
     interactionMultiplier: roundTo(interactionMultiplier, 2),
-    formula: "Total Risk = Experience × Phone × Style × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety × Interactions"
+    formula: "Total Risk = Experience × Phone × Style × Awareness × Alertness × Impairment × Time × Weather × Environment × Vehicle Safety × Interactions"
   };
 }
 
