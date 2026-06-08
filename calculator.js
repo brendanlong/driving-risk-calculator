@@ -749,15 +749,17 @@ function calculateSeverityRisk(selections, unifiedSelections = {}) {
 function calculateCombinedFatalityRisk(crashRiskResults, severityRiskResults, annualMiles = AVERAGE_ANNUAL_VMT) {
   const combinedMultiplier = crashRiskResults.totalMultiplier * severityRiskResults.totalMultiplier;
 
-  // Calculate lifetime fatality probability based on actual miles driven
-  // Baseline: ~1.26 deaths per 100M VMT
-  // Over 50-year driving career at user's annual miles
+  // Calculate the expected number of fatal crashes based on actual miles driven.
+  // Baseline: ~1.26 deaths per 100M VMT. Over a 50-year career at user's annual miles.
   const lifetimeMiles = annualMiles * 50;
-  const lifetimeFatalityRate = (BASELINE_FATALITY_RATE_PER_100M_VMT * lifetimeMiles / 100000000) * combinedMultiplier;
+  const lifetimeExpectedFatalities = (BASELINE_FATALITY_RATE_PER_100M_VMT * lifetimeMiles / 100000000) * combinedMultiplier;
+  const annualExpectedFatalities = (BASELINE_FATALITY_RATE_PER_100M_VMT * annualMiles / 100000000) * combinedMultiplier;
 
-  // Calculate annual fatality probability based on actual miles driven
-  // Baseline: ~1.26 deaths per 100M VMT × user's annual VMT
-  const annualFatalityRate = (BASELINE_FATALITY_RATE_PER_100M_VMT * annualMiles / 100000000) * combinedMultiplier;
+  // Convert expected-event counts to the probability of at least one fatal crash
+  // (Poisson). This caps probability below 1.0, so high-risk profiles can't produce
+  // nonsensical "1 in 0" odds the way a raw rate would.
+  const lifetimeFatalityRate = 1 - Math.exp(-lifetimeExpectedFatalities);
+  const annualFatalityRate = 1 - Math.exp(-annualExpectedFatalities);
 
   // Express as "1 in X" odds
   const lifetimeOdds = Math.round(1 / lifetimeFatalityRate);
